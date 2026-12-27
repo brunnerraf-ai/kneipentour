@@ -10,7 +10,7 @@ async def main():
     tv=await seite(1920,1080,False,'tv'); await tv.goto('http://localhost:8123/'); await tv.click('[data-s=neu]'); await tv.wait_for_selector('.code'); code=await tv.inner_text('.code'); 
     hs=[]
     for i,n in enumerate(['Lena','Rafael','Mia','Maximilian12','Toni','Sophie','Ben','Jule','Paul','Clara','Finn'][:int(sys.argv[1])]):
-      h=await seite(390 if i%2 else 360,780 if i%2 else 640,True,n); await h.goto('http://localhost:8123/?r='+code); await h.fill('#name',n); await h.locator('.figuren label').nth(i%3).click()
+      h=await seite(390 if i%2 else 360,780 if i%2 else 640,True,n); await h.goto('http://localhost:8123/?r='+code); await h.fill('#name',n); await h.locator('.figuren label').nth(i%3 if i<9 else 0).click()
       if i==2: await h.check('[name=ohne]')
       if i==4: await h.check('[name=fern]')
       if i==1: await h.screenshot(path=B+'h_join.png')
