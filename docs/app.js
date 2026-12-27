@@ -106,10 +106,10 @@
     if (brett) { const pos = {}; pos[p.id] = z.von; brett.setzen({ ...j }, pos); }
     const eins = z.zahl - (z.zwei || 0), art = j.brett[z.nach], bunt = art === 'karte' || art.startsWith('ort');
     w.innerHTML = `<div class="wurf"><p>${fig(p, 'mittel', 'jubel')}${esc(p.name)}${z.taxi ? ' nimmt ein Taxi' : ' würfelt'}</p><div class="paar ${z.zwei ? 'drei' : ''}">${weisser(eins, 0)}${z.zwei ? weisser(z.zwei, 1) : ''}${bunter(z.farbe, 2)}</div><b class="nachher">${z.zahl}${z.taxi ? ' + ' + R.TAXI : ''} vor${bunt ? `<em style="--f:${FARBE[z.farbe]}">${ART[z.farbe].name}</em>` : ''}</b></div>`;
-    const hier = brett || p.id === id; if (z.taxi && hier) FX.taxi(); if (hier) FX.ton('wuerfel');
+    const hier = rolle !== 'handy' || p.id === id; if (z.taxi && hier) FX.taxi(); if (hier) FX.ton('wuerfel');
     w.classList.add('an'); await warte(ruhig ? 300 : 1450); if (w.firstChild) w.firstChild.classList.add('da'); await warte(ruhig ? 500 : 900); w.classList.remove('an');
-    if (brett) await brett.laufen(j, p.id, z.von, z.nach, HOP(), (da, [bx, by]) => { const f = $('#brett').getBoundingClientRect(); FX.staub(f.left + bx, f.top + by); if (da) FX.sterne(f.left + bx, f.top + by); FX.ton(da ? 'landen' : 'hop'); }); else await warte((z.nach - z.von) * HOP());
-    if (z.ort != null) { if (brett) { banner(R.ORTE[z.ort], p.name + ' bekommt einen Strich'); FX.ton('gut'); } await warte(ruhig ? 300 : 1100); }
+    if (brett) await brett.laufen(j, p.id, z.von, z.nach, HOP(), (da, [bx, by]) => { const f = $('#brett').getBoundingClientRect(); FX.staub(f.left + bx, f.top + by); if (da) FX.sterne(f.left + bx, f.top + by); if (hier) FX.ton(da ? 'landen' : 'hop'); }); else await warte((z.nach - z.von) * HOP());
+    if (z.ort != null) { if (brett) { banner(R.ORTE[z.ort], p.name + ' bekommt einen Strich'); if (hier) FX.ton('gut'); } await warte(ruhig ? 300 : 1100); }
     else if (brett && j.phase !== 'ende' && j.zuege % 3 === 1) { const l = Karten.RUF[z.taxi ? 'taxi' : z.zahl === 1 ? 'kurz' : z.zahl > 5 ? 'weit' : 'normal']; brett.rufen(z.nach, l[(j.zuege * 7 + z.zahl) % l.length]); await warte(ruhig ? 700 : 1300); }
     else await warte(300);
   }
@@ -154,7 +154,7 @@
     if (!s) return;
     if (rolle === 'handy' && !ich()) return beitreten();
     if (s.phase === 'lobby') { brett = null; return lobby(); }
-    return rolle === 'handy' ? handy() : tisch();
+    return tisch();
   }
   // Nur neu bauen, wenn sich etwas geändert hat, damit Eingaben und Bilder stehen bleiben
   const kartenKey = () => [s.zuege, s.phase === 'abstimmung' ? 'karte' : s.phase, s.karte && s.karte.art, s.karte && s.karte.i, !!(s.ergebnis && s.ergebnis.geschenk)].join();
@@ -199,25 +199,32 @@
   const endstand = () => `<ol class="rang ${s.leute.length > 6 ? 'zwei' : ''}">${rang().map(p => `<li>${fig(p)}<span>${esc(p.name)}</span>${striche(p.striche)}</li>`).join('')}</ol>`;
   function siegerText() { const p = wer(s.sieger); return p ? `<div class="sieger"><div class="buehne">${Grafik.kulisse(640, 300, 'ziel')}<div class="treppe">${rang().slice(0, 3).map((q, i) => `<div class="p${i + 1}">${fig(q, 'fig', i ? (i === 1 ? '' : 'schwips') : 'jubel')}<b>${i + 1}</b></div>`).join('')}</div>${ruhig ? '' : `<div class="konfetti">${Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--d:${(i * 53) % 100 / 40}s;--t:${2.4 + (i * 29) % 100 / 60}s;--k:${['#ffb74a', '#e4472f', '#8a5cd6', '#35a058', '#59cfe0', '#f77fa8'][i % 6]}"></i>`).join('')}</div>`}</div><h2>${esc(p.name)} steht am Dönerstand!</h2></div>` : '<h2>Das Spiel ist vorbei</h2>'; }
 
-  function handy() {
-    app.className = 'handy spiel'; const p = ich(), d = dran(), my = binDran(), ph = s.phase; let m;
-    if (ph === 'ende') m = `${siegerText()}${endstand()}${taste('nochmal', 'Noch eine Runde', 'haupt')}`;
-    else if (ph === 'wurf') m = my ? `<div class="warten">${fig(p, 'gross', 'jubel')}<h2 class="dran">Du bist dran</h2></div>${wurfKnopf()}` : `<div class="warten">${fig(d, 'gross')}<h2>${esc(d.name)} ist dran</h2></div>`;
-    else if (ph === 'wahl') m = my ? knoepfe() : `<div class="warten">${fig(d, 'gross')}<h2>${esc(d.name)} sucht einen Stapel aus</h2></div>`;
-    else if (ph === 'ergebnis') { const t = s.ergebnis.trinken.find(t => t.id === id); m = (t ? `<div class="${s.ergebnis.slot ? 'spaeter' : ''} voll"><div class="du ${t.n ? '' : 'frei'}">${t.zock === 'verloren' ? 'Verzockt! ' : t.zock ? 'Gewonnen! ' : ''}Du trinkst <b>${t.n ? schluck(t.n, p) : 'nichts'}</b></div>${t.n && !t.zock && t.n < R.HOECHST ? taste('zocken', 'Doppelt oder nichts', 'pink') : ''}</div>` : '') + ergebnis() + (my ? knoepfe() : ''); }
-    else if (ph === 'abstimmung') { const ja = s.karte.art === 'alle'; m = karte() + (ja ? `<div class="jn"><button data-a="stimme" data-wen="ja" class="taste ${stimme === 'ja' ? 'haupt' : ''}">Trifft auf mich zu</button><button data-a="stimme" data-wen="nein" class="taste ${stimme === 'nein' ? 'haupt' : ''}">Ich doch nicht</button></div>` : personen(s.leute, 'stimme')) + `<p class="klein mitte">${stimme ? 'Du kannst noch ändern. ' : ''}${s.gestimmt.length} von ${s.leute.length} haben abgestimmt</p>` + (my || chef() ? knoepfe() : ''); }
-    else m = `${my || s.pause ? '' : `<p class="frage">${esc(d.name)} hat gezogen</p>`}${karte()}${my ? knoepfe() : ''}`;
-    setze(`<header>${fig(p)}<div><b>${esc(p.name)}</b><span>Feld ${p.feld} von ${s.brett.length - 1}, Platz ${platz(p)}</span></div>${konto(p)}${striche(p.striche)}</header><div class="strecke" aria-hidden="true">${s.leute.filter(q => q !== p).map(q => `<i style="left:${q.feld / (s.brett.length - 1) * 100}%"></i>`).join('')}<div style="left:${p.feld / (s.brett.length - 1) * 100}%">${fig(p)}</div>${Figuren.svg(10, 'ziel')}</div>${happy()}<main>${m}</main>${ph === 'ende' ? '' : regelText()}<div id="hilfe"></div><footer>${taste('brett', 'Brett', 'zart')}${taste('regeln', 'Regeln', 'zart')}${taste('menue', 'Menü', 'zart')}</footer><div id="wuerfel"></div>`); app.classList.toggle('istdran', my && ph === 'wurf'); tick();
+  // Handy: unten der eigene Stand und der Würfelknopf, oben immer das echte Brett
+  function handySeite(p, d, my, ph) {
+    if (ph === 'ende') return `<div class="reihe unten">${taste('menue', 'Menü', 'zart')}</div>`;
+    return `<div class="jetzt ${my ? 'ichdran' : ''}">${fig(my ? p : d, 'fig', my ? 'jubel' : '')}<div><b>${my ? 'Du bist dran' : esc(d.name) + ' ist dran'}</b><small>Du: Feld ${p.feld} von ${s.brett.length - 1}, Platz ${platz(p)}</small></div>${konto(p)}${striche(p.striche)}</div>${happy()}${my && ph === 'wurf' ? wurfKnopf() : ''}<div class="wer">${s.leute.map(q => `<span class="${q === d ? 'an' : ''}">${fig(q)}${q === p ? 'Du' : esc(q.name)}</span>`).join('')}</div>${regelText()}<div id="hilfe"></div><div class="reihe unten">${taste('regeln', 'Regeln', 'zart')}${taste('menue', 'Menü', 'zart')}</div>`;
+  }
+  function handyKarte(p, d, my, ph) {
+    const hilfe = my ? '' : '<div id="hilfe"></div>', gezogen = my || s.pause ? '' : `<p class="frage">${esc(d.name)} hat gezogen</p>`;
+    if (ph === 'ende') return `<div class="ende">${siegerText()}${endstand()}${taste('nochmal', 'Noch eine Runde', 'haupt')}</div>`;
+    if (ph === 'wahl') return my ? knoepfe() : '';
+    if (ph === 'karte') return gezogen + karte() + (my ? knoepfe() : '') + hilfe;
+    if (ph === 'abstimmung') return karte() + (s.karte.art === 'alle' ? `<div class="jn"><button data-a="stimme" data-wen="ja" class="taste ${stimme === 'ja' ? 'haupt' : ''}">Trifft auf mich zu</button><button data-a="stimme" data-wen="nein" class="taste ${stimme === 'nein' ? 'haupt' : ''}">Ich doch nicht</button></div>` : personen(s.leute, 'stimme')) + `<p class="klein mitte">${stimme ? 'Du kannst noch ändern. ' : ''}${s.gestimmt.length} von ${s.leute.length} haben abgestimmt</p>` + (my || chef() ? knoepfe() : '') + hilfe;
+    if (ph !== 'ergebnis') return '';
+    const e = s.ergebnis, t = e.trinken.find(t => t.id === id), sp = e.slot ? 'spaeter' : '';
+    return (t ? `<div class="${sp} voll"><div class="du ${t.n ? '' : 'frei'}">${t.zock === 'verloren' ? 'Verzockt! ' : t.zock ? 'Gewonnen! ' : ''}Du trinkst <b>${t.n ? schluck(t.n, p) : 'nichts'}</b></div>${t.n && !t.zock && t.n < R.HOECHST ? taste('zocken', 'Doppelt oder nichts', 'pink') : ''}</div>` : '') + ergebnis() + (my ? knoepfe() : '') + hilfe;
   }
   function tisch() {
     const letzteRunde = Math.max(...s.leute.map(p => p.feld)) >= s.brett.length - 8;
-    const g = rolle === 'geraet', ph = s.phase, d = dran(); app.className = 'tv tisch' + (g ? ' geraet' : '');
-    if (!$('#feld')) { bild = ''; app.innerHTML = `<div id="feld"><div id="brett"></div><div class="disco"><i></i><i></i><i></i><i></i></div><div id="wuerfel"></div><div id="karte"></div></div><aside id="seite"></aside>${g ? '' : '<button class="ecke" data-a="voll">Vollbild und Ton</button>'}`; brett = new Brett($('#brett')); }
+    const h = rolle === 'handy', g = rolle === 'geraet', ph = s.phase, d = dran(), my = binDran(), ich1 = h && ich(); app.className = 'tv tisch' + (g || h ? ' geraet' : '') + (h && my && ph === 'wurf' ? ' istdran' : '');
+    if (!$('#feld')) { bild = ''; app.innerHTML = `<div id="feld"><div id="brett"></div><div class="disco"><i></i><i></i><i></i><i></i></div><div id="wuerfel"></div><div id="karte"></div></div><aside id="seite"></aside>${g || h ? '' : '<button class="ecke" data-a="voll">Vollbild und Ton</button>'}`; brett = new Brett($('#brett')); }
     const l = s.leute;
-    $('#seite').innerHTML = `${ph === 'ende' ? '' : `<div class="jetzt">${fig(d)}<div><small>Jetzt dran</small><b>${esc(d.name)}</b></div></div>${happy()}`}${g && ph === 'wurf' ? wurfKnopf() : ''}<div class="liste ${l.length > 7 ? 'voll' : ''}">${l.map((p, i) => `<div class="${i === s.dran && ph !== 'ende' ? 'an' : ''}">${fig(p)}<span>${esc(p.name)}</span>${konto(p)}${striche(p.striche)}</div>`).join('')}</div>${ph === 'ende' ? '' : regelText()}${g ? `<div class="reihe unten">${taste('regeln', 'Regeln', 'zart')}${taste('menue', 'Menü', 'zart')}</div>` : `<p class="raum">Mitspielen: <b>${s.code}</b></p>`}<div id="hilfe"></div>`;
+    if (h) $('#seite').innerHTML = handySeite(ich1, d, my, ph); else $('#seite').innerHTML = `${ph === 'ende' ? '' : `<div class="jetzt">${fig(d)}<div><small>Jetzt dran</small><b>${esc(d.name)}</b></div></div>${happy()}`}${g && ph === 'wurf' ? wurfKnopf() : ''}<div class="liste ${l.length > 7 ? 'voll' : ''}">${l.map((p, i) => `<div class="${i === s.dran && ph !== 'ende' ? 'an' : ''}">${fig(p)}<span>${esc(p.name)}</span>${konto(p)}${striche(p.striche)}</div>`).join('')}</div>${ph === 'ende' ? '' : regelText()}${g ? `<div class="reihe unten">${taste('regeln', 'Regeln', 'zart')}${taste('menue', 'Menü', 'zart')}</div>` : `<p class="raum">Mitspielen: <b>${s.code}</b></p>`}<div id="hilfe"></div>`;
     if (!brett.zeichnen(s)) brett.setzen(s);
+    if (h) brett.el.querySelectorAll('.stein').forEach(e => e.classList.toggle('ich', e.dataset.id === id));
     const k = $('#karte'); let m = '';
-    if (ph === 'ende') m = `<div class="ende">${siegerText()}${endstand()}${g ? taste('nochmal', 'Noch eine Runde', 'haupt') : ''}</div>`;
+    if (h) m = handyKarte(ich1, d, my, ph);
+    else if (ph === 'ende') m = `<div class="ende">${siegerText()}${endstand()}${g ? taste('nochmal', 'Noch eine Runde', 'haupt') : ''}</div>`;
     else if (ph === 'wahl') m = g ? knoepfe() : `<div class="deckel" style="--f:#1b1a17"><div class="kopf">Freie Wahl</div><div class="text lang">${esc(d.name)} sucht einen Stapel aus.</div></div>`;
     else if (ph === 'ergebnis') m = ergebnis() + (g ? knoepfe() : '');
     else if (ph === 'karte') m = karte() + (g ? knoepfe() : '');
@@ -246,7 +253,7 @@
     if (a === 'brett') { auf('<div id="brettgross"></div>', 'weit'); return new Brett($('#brettgross')).zeichnen(s); }
     if (a === 'regeln') return auf(regeln());
     if (a === 'menue') return auf(menue());
-    if (a === 'waehlen') { wahl.has(d.wen) ? wahl.delete(d.wen) : wahl.add(d.wen); if (rolle === 'geraet') { const y = $('#karte').scrollTop; malen(); $('#karte').scrollTop = y; } else malen(); return; }
+    if (a === 'waehlen') { wahl.has(d.wen) ? wahl.delete(d.wen) : wahl.add(d.wen); const y = $('#karte').scrollTop; malen(); $('#karte').scrollTop = y; return; }
     if (a === 'minuten' || a === 'schluck') return tun({ a: 'einstellen', [a]: +d.v }, el);
     if (a === 'taxi') return tun({ a: 'wurf', taxi: true }, el);
     if (a === 'risiko') return tun({ a: 'ziehen', risiko: true }, el);

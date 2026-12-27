@@ -22,19 +22,19 @@ async def main():
       for i,h in enumerate(hs):
         if await h.locator('#wuerfel.an').count(): continue
         if await h.locator('#fenster.an [data-a=schenken]').count(): await h.locator('#fenster [data-a=schenken]').first.click(); continue
-        ks=h.locator('main [data-a]:not([disabled]):not([data-a=regeltippen]):visible'); n=await ks.count()
+        ks=h.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):visible, #app.istdran #seite [data-a=wurf], #app.istdran #seite [data-a=schenkwahl]'); n=await ks.count()
         if not n: continue
-        art=await h.evaluate("(document.querySelector('.deckel .kopf')||{}).textContent||document.querySelector('main h2')?.textContent||''")
-        if art not in gesehen and 'ist dran' not in art:
+        art=await h.evaluate("(document.querySelector('.deckel .kopf')||{}).textContent||document.querySelector('#seite .jetzt b')?.textContent||''")
+        if art not in gesehen and ' ist dran' not in art:
           gesehen.add(art); nm=''.join(c for c in art if c.isalnum())[:14]; await h.screenshot(path=B+f'h_{nm}.png'); 
           if await tv.locator('#karte.an').count(): await tv.screenshot(path=B+f'tv_{nm}.png')
         try: await ks.nth(random.randrange(n)).click(timeout=800,force=True)
         except Exception: pass
         o=await h.evaluate('document.documentElement.scrollWidth-innerWidth')
         if o>0: fehler.append(f'zu breit {art} {o}')
-      if k==25: await hs[1].reload(); await hs[1].wait_for_selector('main'); neu=1
+      if k==25: await hs[1].reload(); await hs[1].wait_for_selector('#seite'); neu=1
       if await tv.locator('.ende').count(): break
     await tv.wait_for_timeout(3500); await tv.screenshot(path=B+'tv_schluss.png'); await hs[1].screenshot(path=B+'h_schluss.png')
-    await hs[1].wait_for_timeout(300); await hs[1].click('[data-a=brett]'); await hs[1].screenshot(path=B+'h_brett.png')
+    await hs[1].wait_for_timeout(300); pass
     print('Karten gesehen:',gesehen,'neu geladen',neu,'Runden',k); print('FEHLER',set(fehler))
 asyncio.run(main())

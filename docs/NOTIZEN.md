@@ -13,6 +13,9 @@
 - Bauen: `node bauen.js`. Tests: `node test/regeln.test.js`, dann `node test/dienst.js` und `python3 test/anzeige.py 6 170`.
 - Supabase-Projekt `kneipentour` (Frankfurt), Tabelle `raeume`, Funktion `kneipe` (server/index.ts). Handys kommen nie direkt an die Tabelle.
 
+## Handy-Ansicht
+- Seit 27.12.2026: Das echte Brett ist am Handy immer zu sehen (statt Fortschrittslinie), eigene Figur mit „Du“ markiert. Karten liegen darüber.
+
 ## Fallen
 - Keine Uhren im Spiel (Wunsch 27.12.2026: kein Stress). Die Aktion „uhr“ in regeln.js ist unbenutzt.
 - Brettlänge und Würfelgröße hängen von Leuten und Zeit ab. ZUG_SEK = 42 ist geschätzt, nach dem ersten echten Abend anpassen.
