@@ -18,5 +18,12 @@
 - Neue Karten hinten anhängen und ANZAHL in regeln.js erhöhen.
 - Knöpfe schicken die Nummer des Bildes mit, das man gerade sieht. Alte Bilder ändern nichts.
 
+## Extras (27.12.2026)
+- Happy Hour: überraschend, eine Runde lang zwei weiße Würfel und doppelte Schlucke (höchstens 4), danach Wasser.
+- Spielautomat-Feld, „Doppelt oder nichts“ auf die eigene Strafe (höchstens 5 Schlucke), Konto mit Schlucken zum Verteilen (höchstens 8, einmal pro Zug bis zu 4). Nur Striche und Schlucke, nie Geld.
+- Eigene Hausregeln: vorab, im Menü oder direkt auf der Regelkarte. Sie stehen nur im Raum und verschwinden mit ihm.
+- Kartenübersicht: Startseite und „Regeln“.
+- Grafik: `grafik.js` (Häuser, Kneipen, Kartenbilder, Walzen), Figuren mit vier Launen. Brett ist ein stehendes Bild, Figuren sind eigene Ebenen. Keine Filter, keine Mischmodi.
+
 ## Stand
-- Phase 1 gebaut. Ein-Gerät-Version spielbar. Online fertig programmiert, am nachgebauten Server getestet; echter Server fehlt noch, bis das GitHub-Projekt existiert.
+- Phase 1 und 3 gebaut, dazu die Extras. Server-Funktion `kneipe` lädt regeln.js und server.js per Commit-Nummer von jsDelivr.

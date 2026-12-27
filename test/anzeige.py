@@ -21,13 +21,14 @@ async def main():
       await asyncio.sleep(.5)
       for i,h in enumerate(hs):
         if await h.locator('#wuerfel.an').count(): continue
-        ks=h.locator('main [data-a]:not([disabled]):visible'); n=await ks.count()
+        if await h.locator('#fenster.an [data-a=schenken]').count(): await h.locator('#fenster [data-a=schenken]').first.click(); continue
+        ks=h.locator('main [data-a]:not([disabled]):not([data-a=regeltippen]):visible'); n=await ks.count()
         if not n: continue
         art=await h.evaluate("(document.querySelector('.deckel .kopf')||{}).textContent||document.querySelector('main h2')?.textContent||''")
         if art not in gesehen and 'ist dran' not in art:
           gesehen.add(art); nm=''.join(c for c in art if c.isalnum())[:14]; await h.screenshot(path=B+f'h_{nm}.png'); 
           if await tv.locator('#karte.an').count(): await tv.screenshot(path=B+f'tv_{nm}.png')
-        try: await ks.nth(random.randrange(n)).click(timeout=800)
+        try: await ks.nth(random.randrange(n)).click(timeout=800,force=True)
         except Exception: pass
         o=await h.evaluate('document.documentElement.scrollWidth-innerWidth')
         if o>0: fehler.append(f'zu breit {art} {o}')

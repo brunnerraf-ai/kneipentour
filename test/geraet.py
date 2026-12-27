@@ -10,14 +10,15 @@ with sync_playwright() as p:
     for i in range(n): s.fill('#name','Gast '+str(i+1)); s.click('#neuer .taste'); s.wait_for_function(f"document.querySelectorAll('.gast').length=={i+1}")
     s.click('[data-v="30"]'); s.wait_for_timeout(150)
     s.click('[data-a=start]'); s.wait_for_selector('#seite'); s.wait_for_timeout(300); s.screenshot(path=B+f'g_{nm}_wurf.png'); ges=set(); k=0
-    while not s.locator('#karte.an .ende').count() and k<1500:
+    while not s.locator('#karte.an .ende').count() and k<2500:
       k+=1; s.wait_for_timeout(40)
       if s.locator('#wuerfel.an').count(): continue
       art=s.evaluate("document.querySelector('#karte.an .kopf')?.textContent||''")
       if art and art not in ges: ges.add(art); s.wait_for_timeout(250); s.screenshot(path=B+f"g_{nm}_{''.join(x for x in art if x.isalnum())[:9]}.png")
-      l=s.locator('#karte.an [data-a]:not([disabled])') if art or s.locator('#karte.an .stapel').count() else s.locator('#seite [data-a=wurf],#seite [data-a=taxi]'); m=l.count()
+      if s.locator('#fenster.an [data-a=schenken]').count(): s.locator('#fenster [data-a=schenken]').first.click(); continue
+      l=s.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen])') if art or s.locator('#karte.an .stapel').count() else s.locator('#seite [data-a=wurf],#seite [data-a=taxi],#seite [data-a=schenkwahl]'); m=l.count()
       if m:
-        try: l.nth(random.randrange(m)).click(timeout=600)
+        try: l.nth(random.randrange(m)).click(timeout=600,force=True)
         except Exception as e: pass
       if k==60: s.reload(); s.wait_for_selector('#seite')
     s.wait_for_timeout(300); s.screenshot(path=B+f'g_{nm}_ende.png'); print(nm,'Schritte',k,'Ende',s.locator('.ende').count(),ges,'Fehler',f)

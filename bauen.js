@@ -1,5 +1,5 @@
 /* node bauen.js → docs/ (für GitHub Pages) und dist-geraet.html (eine Datei, nur „Ein Gerät“) */
-const fs = require('fs'), v = String(Math.floor(Date.now() / 1000)), D = 'docs/', S = ['karten.js', 'regeln.js', 'server.js', 'qrcode.js', 'figuren.js', 'brett.js', 'netz.js', 'app.js'], W = ['schrift-schild.woff2', 'schrift-500.woff2', 'schrift-700.woff2'];
+const fs = require('fs'), v = String(Math.floor(Date.now() / 1000)), D = 'docs/', S = ['karten.js', 'regeln.js', 'server.js', 'qrcode.js', 'figuren.js', 'grafik.js', 'brett.js', 'netz.js', 'app.js'], W = ['schrift-schild.woff2', 'schrift-500.woff2', 'schrift-700.woff2'];
 fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D);
 let h = fs.readFileSync('index.html', 'utf8'); for (const f of [...S, 'stil.css']) h = h.replace(`"${f}"`, `"${f}?v=${v}"`);
 fs.writeFileSync(D + 'index.html', h); fs.writeFileSync(D + 'version.txt', v); fs.writeFileSync(D + '.nojekyll', '');

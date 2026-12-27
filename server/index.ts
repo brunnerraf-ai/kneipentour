@@ -25,6 +25,6 @@ const db = {
 const H = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, apikey, authorization", "content-type": "application/json" };
 Deno.serve(async (q) => {
   if (q.method === "OPTIONS") return new Response("ok", { headers: H });
-  try { const s = await q.text(); if (s.length > 4000) throw Object.assign(new Error("Zu lang"), { user: true }); return new Response(JSON.stringify(await G.Server.anfrage(db, JSON.parse(s), Date.now())), { headers: H }); }
+  try { const s = q.method === "GET" ? '{"op":"ping"}' : await q.text(); if (s.length > 4000) throw Object.assign(new Error("Zu lang"), { user: true }); return new Response(JSON.stringify(await G.Server.anfrage(db, JSON.parse(s), Date.now())), { headers: H }); }
   catch (e: any) { if (!e.user) console.error(e); return new Response(JSON.stringify({ fehler: e.user ? e.message : undefined }), { status: e.user ? 200 : 500, headers: H }); }
 });

@@ -62,9 +62,18 @@
     joker: { name: 'Freie Wahl', kurz: 'Du suchst den Stapel aus' },
     wasserfall: { name: 'Wasserfall', kurz: 'Alle trinken los. Aufhören darf man erst, wenn die Person davor aufhört. Nach 10 Sekunden ist für alle Schluss.' },
     becher: { name: 'Becherwurf', kurz: 'Ball einmal auf dem Tisch aufkommen lassen und in den Becher treffen. Alle gleichzeitig. Wer als Letztes trifft, trinkt.' },
+    slot: { name: 'Spielautomat', kurz: 'Zieh den Hebel. Drei gleiche bringen fette Gewinne, ein Paar 1 Schluck zum Verteilen, eine Niete kostet 1 Schluck.' },
     ereignis: { name: 'Unterwegs', kurz: 'Irgendwas passiert immer' },
+    happy: { name: 'Happy Hour!', kurz: 'Eine Runde lang gilt für alle: zwei weiße Würfel, dafür doppelte Schlucke. Danach gibt es Wasser.' },
     wasser: { name: 'Wasserrunde', kurz: 'Alle trinken ein paar große Schlucke Wasser. Zählt für jeden, keine Ausreden.' }
   };
-  const api = { K, ART };
+  // Zwischenrufe der Figuren auf dem Brett
+  const RUF = {
+    normal: ['Ich kenn den Wirt!', 'Nur noch eins!', 'Wer zahlt eigentlich?', 'Folgt mir, ich weiß den Weg!', 'Hat wer Feuer?', 'Das ist mein Lied!', 'Ich bin gar nicht müde!', 'Morgen hab ich Uni.', 'Wo ist meine Jacke?', 'Ich liebe euch alle!', 'War das ein Taxi?', 'Zu dir oder zu mir?', 'Pssst, die Nachbarn!', 'Ein Foto noch!'],
+    kurz: ['Trippel, trippel …', 'Meine Schuhe drücken.', 'Langsam, Freunde!'], weit: ['Wuhuuu!', 'Aus dem Weg!', 'Ich rieche Döner!'],
+    ort: ['Eine Runde für alle!', 'Hier riecht’s nach früher.', 'Guten Abend, die Herrschaften!', 'Wir passen da alle rein!'], taxi: ['Fahren Sie dem Döner nach!', 'Stimmt so!']
+  };
+  const SLOT = [['doener', '3 Striche, alle anderen trinken 1 Schluck'], ['bier', '4 Schlucke zum Verteilen'], ['wasser', 'Alle trinken ein Glas Wasser'], ['breze', '3 Felder vor'], ['stern', '2 Striche']];
+  const api = { SLOT, K, ART, RUF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Karten = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
