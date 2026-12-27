@@ -15,7 +15,7 @@
 
   function lage(n, hoch, form) {
     const W = hoch ? 900 : Math.round(1000 * Math.max(1.150, Math.min(1.750, form))), H = hoch ? Math.round(900 / Math.max(.560, Math.min(.900, form))) : 1000, reihen = hoch ? (n <= 30 ? 5 : n <= 44 ? 6 : 8) : (n <= 30 ? 3 : n <= 44 ? 4 : 5), sp = Math.ceil(n / reihen);
-    const oben = hoch ? 120 : 150, unten = hoch ? 60 : 75, rand = 80, dy = (H - oben - unten) / (reihen - 1 || 1), dx = (W - 2 * rand) / (sp - 1), p = [];
+    const oben = hoch ? 120 : 150, unten = hoch ? 100 : 110, rand = 80, dy = (H - oben - unten) / (reihen - 1 || 1), dx = (W - 2 * rand) / (sp - 1), p = [];
     for (let i = 0; i < n; i++) {
       const z = Math.floor(i / sp), s = i % sp, x = z % 2 ? sp - 1 - s : s;
       const rest = z === reihen - 1 ? n - z * sp : sp;
