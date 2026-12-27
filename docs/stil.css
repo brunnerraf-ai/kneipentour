@@ -71,7 +71,7 @@ dl{display:grid;gap:4px}dt{font-weight:700;border-left:10px solid var(--f);paddi
 body{background:linear-gradient(#1b2433,#12231f 60%) fixed}
 .ortname.dunkel{fill:#1b1a17}.mittel{width:76px;height:80px}
 .start{max-width:none;padding:0 0 max(20px,env(safe-area-inset-bottom));gap:0;justify-content:flex-start}
-.titelbild{position:relative;min-height:330px;max-height:68dvh;flex:1;overflow:hidden}.kulisse{position:absolute;inset:0;width:100%;height:100%;display:block}
+.titelbild{position:relative;min-height:410px;max-height:68dvh;flex:1;overflow:hidden}.kulisse{position:absolute;inset:0;width:100%;height:100%;display:block}
 .schild{position:absolute;left:0;right:0;top:max(18px,env(safe-area-inset-top));text-align:center;padding:0 16px}.schild h1{font-size:clamp(52px,15vw,104px);text-shadow:0 5px 0 #7a2b1c,0 10px 0 #0a151399;transform:rotate(-3deg)}.schild p{font-weight:700;font-size:17px;margin:20px auto 0;color:#fff;background:#0b1714;border-radius:99px;padding:5px 16px;width:max-content;max-width:100%}
 .parade{position:absolute;left:0;right:0;bottom:1%;display:flex;justify-content:center;gap:clamp(0px,1vw,18px)}.parade .fig{width:clamp(66px,19vw,118px);height:auto;animation:hops 1.5s ease-in-out infinite}.parade .fig:nth-child(2n){animation-delay:.35s}.parade .fig:nth-child(3n){animation-delay:.7s}
 body .halo *{stroke:#fff8e6;stroke-width:13;fill:#fff8e6;opacity:1}

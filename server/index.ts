@@ -1,6 +1,6 @@
 // Edge Function „kneipe“. Lädt die Regeln vom GitHub-Projekt über jsDelivr. COMMIT bei jeder Regeländerung erhöhen und neu hochladen.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-const COMMIT = "__COMMIT__", G = globalThis as any;
+const COMMIT = "__COMMIT__" /* live: 868a104 */, G = globalThis as any;
 for (const f of ["regeln.js", "server.js"]) {
   const r = await fetch(`https://cdn.jsdelivr.net/gh/brunnerraf-ai/kneipentour@${COMMIT}/${f}`);
   if (!r.ok) throw new Error(f + " " + r.status);
