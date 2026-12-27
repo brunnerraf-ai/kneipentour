@@ -1,0 +1,48 @@
+const R = require('../regeln.js'), S = require('../server.js'), K = require('../karten.js'), A = require('assert');
+for (const k in R.ANZAHL) A.equal(K.K[k].length, R.ANZAHL[k], 'Kartenzahl ' + k);
+const T = i => 'T'.repeat(16) + i, wahl = a => a[Math.floor(Math.random() * a.length)];
+(async () => {
+  const stat = {};
+  for (const n of [2, 3, 4, 6, 8, 11]) for (const min of [30, 60]) {
+    let z = 0; const art = {};
+    const N = 250;
+    for (let g = 0; g < N; g++) {
+      const db = S.speicher(), geraet = g % 4 === 0; let now = 1e12;
+      let x = await S.anfrage(db, { op: 'neu', geraet, minuten: min }, now); const c = x.sicht.code, ids = [];
+      for (let i = 0; i < n; i++) { x = await S.anfrage(db, { op: 'dazu', code: c, token: T(i), name: 'P' + i, figur: i % 3, fern: i % 5 === 4 }, now); ids.push(x.id); }
+      A.equal(new Set(x.sicht.leute.map(p => p.figur)).size, n);
+      const tun = async (id, b) => { x = await S.anfrage(db, { op: 'tun', code: c, token: T(ids.indexOf(id)), fuer: geraet ? id : undefined, stand: x.sicht.nr, nr: Math.random().toString(36).slice(2), ...b }, now); A(!JSON.stringify(x.sicht).includes('TTTT')); A(!('stimmen' in x.sicht)); };
+      await tun(ids[0], { a: 'start' });
+      let s, k = 0;
+      while ((s = x.sicht).phase !== 'ende') {
+        A(++k < 3000, 'hängt: ' + s.phase); now += 5000;
+        const me = s.leute[s.dran].id, ar = s.karte && s.karte.art;
+        for (const p of s.leute) A(p.feld >= 0 && p.feld < s.brett.length && p.striche >= 0);
+        if (s.phase === 'wurf') { z++; await tun(me, { a: 'wurf', taxi: s.leute[s.dran].striche >= 2 && Math.random() < .5 }); if (x.sicht.karte) art[x.sicht.karte.art] = (art[x.sicht.karte.art] || 0) + 1; }
+        else if (s.phase === 'wahl') await tun(me, { a: 'wahl', art: wahl(R.STAPEL) });
+        else if (s.phase === 'abstimmung') { for (const p of s.leute) if (x.sicht.phase === 'abstimmung') await tun(p.id, { a: 'stimme', wen: ar === 'alle' ? wahl(['ja', 'nein']) : wahl(s.leute).id }); A.equal(x.sicht.phase, 'ergebnis'); }
+        else if (s.phase === 'ergebnis') await tun(me, { a: 'weiter' });
+        else if (ar === 'mut') await tun(me, { a: wahl(['geschafft', 'trinke']) });
+        else if (['kategorie', 'becher', 'eher', 'alle'].includes(ar)) await tun(me, { a: 'verlierer', wen: [wahl(s.leute).id] });
+        else await tun(me, { a: 'weiter' });
+      }
+      A(s.sieger);
+    }
+    stat[n + ' Leute, ' + min + ' min'] = { Felder: R.brett(n, min).length, Zuege: +(z / N).toFixed(1), Minuten: +(z / N * 42 / 60).toFixed(0), ...Object.fromEntries(Object.entries(art).map(([a, b]) => [a, +(b / N).toFixed(1)])) };
+  }
+  console.table(stat);
+  // Einzelfälle
+  const db = S.speicher(); let now = 1e12, x = await S.anfrage(db, { op: 'neu' }, now); const c = x.sicht.code;
+  for (let i = 0; i < 11; i++) await S.anfrage(db, { op: 'dazu', code: c, token: T(i), name: 'N' + i }, now);
+  await A.rejects(S.anfrage(db, { op: 'dazu', code: c, token: T(11), name: 'X' }, now), /11/);
+  await A.rejects(S.anfrage(db, { op: 'tun', code: c, token: T(3), a: 'start' }, now), /Starten darf/);
+  await A.rejects(S.anfrage(db, { op: 'tun', code: c, token: 'FALSCHFALSCHFALSCH', a: 'start' }, now), /nicht in diesem/);
+  x = await S.anfrage(db, { op: 'tun', code: c, token: T(0), a: 'start' }, now);
+  const d = x.sicht.dran, zug = { op: 'tun', code: c, token: T(d), a: 'wurf', nr: 'EINS', stand: x.sicht.nr };
+  const [e, f] = await Promise.all([S.anfrage(db, zug, now), S.anfrage(db, zug, now)]);
+  A.equal(e.sicht.zuege, 1); A.equal(f.sicht.zuege, 1); // doppelt gesendet zählt einmal
+  // alle gehen nacheinander, das Spiel bleibt heil
+  for (let i = 0; i < 10; i++) { x = await S.anfrage(db, { op: 'tun', code: c, token: T(i), a: 'raus' }, now); A(x.sicht.phase === 'ende' || x.sicht.dran < x.sicht.leute.length); }
+  A.equal(x.sicht.phase, 'ende');
+  console.log('Regeln in Ordnung');
+})().catch(e => { console.error(e); process.exit(1); });
