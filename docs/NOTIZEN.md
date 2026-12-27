@@ -17,7 +17,7 @@
 - „Alle, die …“ ist jetzt das Glücksrad mit 24 Gruppen. Auch der Wasserfall trifft nur eine Gruppe. Nie trinken einfach alle.
 - Items: 6 Stück, höchstens 3 in der Tasche, jeder startet mit einem. Inhalt sieht nur der Besitzer (Server schickt anderen nur die Anzahl).
 - Nur einer gewinnt den Döner und wählt ein Vorrecht (ERLASS in karten.js).
-- `casino.js`: Münzwurf, Gewinn, Verlust, Item-Szenen, Glücksrad, Erklärfilm (8 Bilder, je 3 Sekunden).
+- `casino.js`: Münzwurf, Gewinn, Verlust, Item-Szenen, Glücksrad, Erklärfilm (8 Bilder, je 6 Sekunden). Texte brauchen Zeit zum Lesen: Einblendungen etwa 5 Sekunden, Tippen beendet sie früher.
 
 ## Handy-Ansicht
 - Seit 27.12.2026: Das echte Brett ist am Handy immer zu sehen (statt Fortschrittslinie), eigene Figur mit „Du“ markiert. Karten liegen darüber.

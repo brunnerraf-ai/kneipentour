@@ -18,7 +18,7 @@
   const wuerfelBild = n => `<svg viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="12" fill="#f3e6c8" stroke="#1b1a17" stroke-width="4"/>${({ 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n]).map(i => `<circle cx="${16 + (i % 3) * 14}" cy="${16 + Math.floor(i / 3) * 14}" r="5" fill="#1b1a17"/>`).join('')}</svg>`;
   const farbBild = f => `<svg viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="12" fill="${FARBE[f]}" stroke="#f3e6c8" stroke-width="4"/>${f === 'joker' ? `<text x="30" y="41" text-anchor="middle" font-size="30" class="ortname">?</text>` : ''}</svg>`;
 
-  function melden(t) { const m = $('#meldung'); m.textContent = t; m.classList.add('an'); clearTimeout(melden.t); melden.t = setTimeout(() => m.classList.remove('an'), 3200); }
+  function melden(t) { const m = $('#meldung'); m.textContent = t; m.classList.add('an'); clearTimeout(melden.t); melden.t = setTimeout(() => m.classList.remove('an'), 5000); }
   async function sicher(f, knopf) { if (knopf) knopf.disabled = true; try { return await f(); } catch (e) { if (!e.user) console.warn(e); melden(e.message || 'Das hat nicht geklappt'); } finally { if (knopf) knopf.disabled = false; } }
 
   // ---------- Startseite ----------
@@ -30,7 +30,7 @@
       ${NUR_GERAET ? '' : `${weiter}<form class="block" id="codeform"><label for="code">Raumcode vom Bildschirm</label><div class="reihe"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="${esc(code || '')}"><button class="taste haupt">Mitspielen</button></div><button type="button" class="nurtext" data-s="zuschauen">Dieses Gerät ist der Bildschirm (Tablet, Fernseher)</button></form>
       <button class="taste" data-s="neu">Neue Runde eröffnen</button>`}
       <button class="taste ${NUR_GERAET ? 'haupt' : ''}" data-s="geraet">${NUR_GERAET ? 'Losspielen' : 'Alles auf einem Gerät spielen'}</button>
-      <button class="taste pink" data-s="film">So geht’s in 24 Sekunden</button>
+      <button class="taste pink" data-s="film">So geht’s: kurzer Film</button>
       <button class="taste zart" data-s="karten">Alle Karten ansehen</button>
       <p class="klein">Ab 18. Kein Spiel ist es wert, dass es jemandem schlecht geht: Jeder darf jederzeit aussetzen oder alkoholfrei spielen. Danach fährt niemand mehr.</p>
       <details class="klein"><summary>Schriften und Technik</summary>Bowlby One und Familjen Grotesk (SIL Open Font License). QR-Code: Kazuhiko Arase (MIT). Figuren, Karten und Grafik: eigene.</details></div>`;
@@ -100,7 +100,7 @@
     if (j.phase === 'ende') { FX.feuerwerk(gross ? 12 : 5); FX.konfetti(); FX.ton('fanfare'); return; }
     if (e && e.slot) {
       if (gross || binDran()) FX.ton('walze');
-      fxZeit = setTimeout(() => { if (!gross && !binDran() && !meins) return; const w = e.slot.w, drei = w[0] === w[1] && w[1] === w[2]; if (drei) { FX.leuchten(); FX.summen([60, 40, 60, 40, 60, 40, 300]); Casino.gewinn({ doener: 'Jackpot!', bier: 'Freibier!', wasser: 'Wasser!', breze: 'Brezen!', stern: 'Sterne!' }[w[0]], e.text.replace(/^[^!:]*[!:] /, '')); } else if (e.slot.gut) { FX.brunnen(); FX.ton('gut'); } else { FX.summen(300); Casino.verlust('Niete!', 'Der Automat gewinnt', 1900); } }, ruhig ? 0 : spannend(e.slot) ? 4300 : 2400); if (spannend(e.slot) && (gross || binDran()) && !ruhig) setTimeout(() => FX.ton('wirbel'), 1900); return;
+      fxZeit = setTimeout(() => { if (!gross && !binDran() && !meins) return; const w = e.slot.w, drei = w[0] === w[1] && w[1] === w[2]; if (drei) { FX.leuchten(); FX.summen([60, 40, 60, 40, 60, 40, 300]); Casino.gewinn({ doener: 'Jackpot!', bier: 'Freibier!', wasser: 'Wasser!', breze: 'Brezen!', stern: 'Sterne!' }[w[0]], e.text.replace(/^[^!:]*[!:] /, '')); } else if (e.slot.gut) { FX.brunnen(); FX.ton('gut'); } else { FX.summen(300); Casino.verlust('Niete!', 'Der Automat gewinnt', 3800); } }, ruhig ? 0 : spannend(e.slot) ? 4300 : 2400); if (spannend(e.slot) && (gross || binDran()) && !ruhig) setTimeout(() => FX.ton('wirbel'), 1900); return;
     }
     if (e) { if (e.trinken.length) { if (gross || meins) { FX.schaum(); FX.blasen(); FX.ton('prost'); FX.summen(meins ? 250 : 0); } } else if (gross || binDran()) { FX.konfetti(); FX.ton('gut'); } return; }
     if (j.phase !== 'karte' && j.phase !== 'abstimmung') return;
@@ -114,7 +114,7 @@
     return `<div class="platz" style="--k:${k}"><div class="kubus" style="--x:${x + 360 * (q + 1)}deg;--y:${y + 360 * (3 - q)}deg">${seiten.map((h, i) => `<div class="s s${i}">${h}</div>`).join('')}</div></div>`;
   }
   const weisser = (n, k) => kubus([1, 2, 3, 4, 5, 6].map(wuerfelBild), n - 1, k), bunter = (f, k) => kubus(R.FARBEN.map(farbBild), R.FARBEN.indexOf(f), k);
-  function banner(t, u) { const f = $('#feld'); if (!f) return; const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = `<b>${esc(t)}</b><span>${esc(u)}</span>`; f.append(b); setTimeout(() => b.remove(), 2600); }
+  function banner(t, u) { const f = $('#feld'); if (!f) return; const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = `<b>${esc(t)}</b><span>${esc(u)}</span>`; f.append(b); setTimeout(() => b.remove(), 4300); }
   async function wurfZeigen(j) {
     const z = j.zug, p = j.leute.find(q => q.id === z.wer); if (!p) return;
     const w = $('#wuerfel'); if (!w) return;
@@ -123,10 +123,10 @@
     const eins = z.zahl - (z.zwei || 0), art = j.brett[z.nach], bunt = art === 'karte' || art.startsWith('ort');
     w.innerHTML = `<div class="wurf"><p>${fig(p, 'mittel', 'jubel')}${esc(p.name)}${z.taxi ? ' nimmt ein Taxi' : ' würfelt'}</p><div class="paar ${z.zwei ? 'drei' : ''}">${weisser(eins, 0)}${z.zwei ? weisser(z.zwei, 1) : ''}${bunter(z.farbe, 2)}</div><b class="nachher">${z.zahl}${z.taxi ? ' + ' + R.TAXI : ''} vor${bunt ? `<em style="--f:${FARBE[z.farbe]}">${ART[z.farbe].name}</em>` : ''}</b></div>`;
     const hier = rolle !== 'handy' || p.id === id; if (z.taxi && hier) FX.taxi(); if (hier) FX.ton('wuerfel');
-    w.classList.add('an'); await warte(ruhig ? 300 : 1450); if (w.firstChild) w.firstChild.classList.add('da'); await warte(ruhig ? 500 : 900); w.classList.remove('an');
+    w.classList.add('an'); await warte(ruhig ? 300 : 1450); if (w.firstChild) w.firstChild.classList.add('da'); await warte(ruhig ? 1200 : 1900); w.classList.remove('an');
     if (brett) await brett.laufen(j, p.id, z.von, z.nach, HOP(), (da, [bx, by]) => { const f = $('#brett').getBoundingClientRect(); FX.staub(f.left + bx, f.top + by); if (da) FX.sterne(f.left + bx, f.top + by); if (hier) FX.ton(da ? 'landen' : 'hop'); }); else await warte((z.nach - z.von) * HOP());
-    if (z.ort != null) { if (brett) { banner(R.ORTE[z.ort], p.name + ' bekommt einen Strich'); if (hier) FX.ton('gut'); } await warte(ruhig ? 300 : 1100); }
-    else if (brett && j.phase !== 'ende' && j.zuege % 3 === 1) { const l = Karten.RUF[z.taxi ? 'taxi' : z.zahl === 1 ? 'kurz' : z.zahl > 5 ? 'weit' : 'normal']; brett.rufen(z.nach, l[(j.zuege * 7 + z.zahl) % l.length]); await warte(ruhig ? 700 : 1300); }
+    if (z.ort != null) { if (brett) { banner(R.ORTE[z.ort], p.name + ' bekommt einen Strich'); if (hier) FX.ton('gut'); } await warte(ruhig ? 1200 : 2800); }
+    else if (brett && j.phase !== 'ende' && j.zuege % 3 === 1) { const l = Karten.RUF[z.taxi ? 'taxi' : z.zahl === 1 ? 'kurz' : z.zahl > 5 ? 'weit' : 'normal']; brett.rufen(z.nach, l[(j.zuege * 7 + z.zahl) % l.length]); await warte(ruhig ? 1200 : 2600); }
     else await warte(300);
   }
 
