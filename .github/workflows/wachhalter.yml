@@ -1,0 +1,13 @@
+# Klopft mehrmals am Tag beim Server an, damit die kostenlose Datenbank nicht einschläft
+name: Wachhalter
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS --retry 3 -X POST -H 'content-type: application/json' -d '{"op":"ping"}' https://nznkivkxxmocwrnhfpyx.supabase.co/functions/v1/kneipe
