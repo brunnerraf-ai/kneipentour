@@ -118,7 +118,7 @@
   const kartentext = () => { const c = s.karte, t = K[c.art] && K[c.art][c.i]; return c.text ? c.text : c.art === 'alle' ? 'Alle, ' + t : c.art === 'eher' ? 'Wer von euch ' + t.replace('… ', '') : t; };
   function karte() {
     const c = s.karte; if (!c) return ''; const a = ART[c.art], t = kartentext(), gross = ['wasserfall', 'becher', 'wasser', 'happy', 'slot'].includes(c.art);
-    return `<div class="deckel neu" style="--f:${FARBE[c.art] || ({ wasser: '#2f86d6', wasserfall: '#2f86d6', becher: '#e4472f', happy: '#d6336c', slot: '#d6336c' }[c.art] || '#c4662a')}"><div class="kopf ${c.art === 'regel' ? 'dunkel' : ''}">${a.name}</div><div class="bildfeld">${Grafik.bild(c.art)}</div><div class="text ${gross ? 'lang' : ''}">${esc(t || a.kurz)}</div>${t ? `<div class="kurz">${c.von ? 'Ausgedacht von ' + esc(c.von) + '. ' : ''}${a.kurz}</div>` : ''}${c.uhr ? `<div class="uhr" data-uhr="${c.uhr}">10</div>` : ''}</div>`;
+    return `<div class="deckel neu" style="--f:${FARBE[c.art] || ({ wasser: '#2f86d6', wasserfall: '#2f86d6', becher: '#e4472f', happy: '#d6336c', slot: '#d6336c' }[c.art] || '#c4662a')}"><div class="kopf ${c.art === 'regel' ? 'dunkel' : ''}">${a.name}</div><div class="bildfeld">${Grafik.bild(c.art)}</div><div class="text ${gross ? 'lang' : ''}">${esc(t || a.kurz)}</div>${t ? `<div class="kurz">${c.von ? 'Ausgedacht von ' + esc(c.von) + '. ' : ''}${a.kurz}</div>` : ''}</div>`;
   }
   const personen = (l, a, mehr) => `<div class="personen">${l.map(p => `<button data-a="${a}" data-wen="${p.id}" class="person ${wahl.has(p.id) || (a === 'stimme' && stimme === p.id) ? 'gewaehlt' : ''}">${fig(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
   function ergebnis() {
@@ -137,12 +137,11 @@
     if (p === 'abstimmung') return s.gestimmt.length ? taste('auswerten', 'Jetzt auswerten', 'zart') : '';
     if (p !== 'karte') return '';
     if (a === 'mut') return taste('geschafft', 'Geschafft, 1 Strich', 'haupt') + taste('trinke', 'Lieber trinken: ' + schluck(R.menge(s), dran()));
-    const uhr = ['kategorie', 'wasserfall'].includes(a) ? taste('uhr', c.uhr ? 'Uhr neu starten' : '10 Sekunden starten', c.uhr ? 'zart' : a === 'wasserfall' ? 'haupt' : '') : '';
     if (['kategorie', 'becher'].includes(a) || (s.geraet && (a === 'eher' || a === 'alle'))) {
       const l = a === 'becher' ? s.leute.filter(q => !q.fern) : s.leute;
-      return uhr + `<p class="frage">${a === 'eher' ? 'Auf drei zeigen alle auf jemanden. Wer trinkt?' : a === 'alle' ? 'Wen trifft es?' : a === 'becher' ? 'Wer hat als Letztes getroffen?' : 'Wer hat verloren?'}</p>${personen(l, 'waehlen')}${taste('verlierer', wahl.size ? und([...wahl].map(i => esc(wer(i).name))) + (wahl.size > 1 ? ' trinken' : ' trinkt') : a === 'alle' ? 'Niemanden' : 'Antippen, wer trinkt', 'haupt', wahl.size || a === 'alle' ? '' : 'disabled')}`;
+      return `<p class="frage">${a === 'eher' ? 'Auf drei zeigen alle auf jemanden. Wer trinkt?' : a === 'alle' ? 'Wen trifft es?' : a === 'becher' ? 'Wer hat als Letztes getroffen?' : 'Wer hat verloren?'}</p>${personen(l, 'waehlen')}${taste('verlierer', wahl.size ? und([...wahl].map(i => esc(wer(i).name))) + (wahl.size > 1 ? ' trinken' : ' trinkt') : a === 'alle' ? 'Niemanden' : 'Antippen, wer trinkt', 'haupt', wahl.size || a === 'alle' ? '' : 'disabled')}`;
     }
-    return uhr + taste('weiter', a === 'ereignis' ? 'Alles klar' : a === 'regel' ? 'Regel gilt' : a === 'happy' ? 'Her mit den Würfeln' : 'Weiter', a === 'wasserfall' && !c.uhr ? 'zart' : 'haupt');
+    return taste('weiter', a === 'ereignis' ? 'Alles klar' : a === 'regel' ? 'Regel gilt' : a === 'happy' ? 'Her mit den Würfeln' : 'Weiter', 'haupt');
   }
   const gutText = n => (n === 1 ? '1 Schluck' : n + ' Schlucke');
   const wurfKnopf = () => schenkKnopf() + taste('wurf', s.happy ? 'Doppelt würfeln' : 'Würfeln', 'haupt riesig') + (dran().striche >= 2 ? taste('taxi', `Taxi rufen: ${R.TAXI} Felder extra für 2 Striche`, 'gelb') : '');
@@ -230,10 +229,9 @@
 
   // ---------- Uhr und Hilfe, wenn jemand schläft ----------
   function tick() {
-    const u = $('[data-uhr]'); if (u) { const r = Math.ceil((u.dataset.uhr - N.jetzt()) / 1000); const neu = r > 0 ? String(Math.min(10, r)) : 'Stopp!'; if (u.textContent !== neu) { u.textContent = neu; if (rolle !== 'handy' || binDran()) FX.ton(r > 0 ? 'tick' : r > -2 ? 'gong' : ''); } u.classList.toggle('aus', r <= 0); }
     const h = $('#hilfe'); if (h && s && rolle === 'handy') { const zeig = !binDran() && !['lobby', 'ende'].includes(s.phase) && (N.jetzt() - s.seit > 46000); if (zeig !== !!h.firstChild) h.innerHTML = zeig ? taste('ueberspringen', esc(dran().name) + ' überspringen', 'zart') : ''; }
   }
-  setInterval(tick, 200);
+  setInterval(tick, 1000);
 
   // ---------- Knöpfe ----------
   const tun = (b, el) => sicher(() => N.tun(Object.assign({ stand: (alt || s).nr }, rolle === 'geraet' ? { fuer: (['start', 'raus', 'minuten', 'nochmal', 'einstellen'].includes(b.a) ? s.leute[0] : dran() || s.leute[0]).id } : {}, b)), el);

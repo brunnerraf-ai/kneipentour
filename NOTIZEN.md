@@ -2,7 +2,7 @@
 
 ## Entschieden
 - Alle Mitspieler über 18. 2 bis 11 Leute, etwa 1 Stunde. Welt: Kneipentour, Ziel ist der Döner um 4 Uhr.
-- Weißer Würfel = Schritte, bunter Würfel = Kartenstapel. Sonderfelder: Wasserfall (höchstens 10 s), Becherwurf, Unterwegs.
+- Weißer Würfel = Schritte, bunter Würfel = Kartenstapel. Sonderfelder: Wasserfall (ein paar Schlucke), Becherwurf, Unterwegs.
 - Striche: Mutprobe geschafft oder genau an einer Kneipe gehalten. 2 Striche = Taxi, 3 Felder extra.
 - Alkoholfrei jederzeit wählbar, regelmäßig Wasserrunden, kein Trinken auf Ex.
 - Karten sind alle selbst geschrieben, nichts aus gekauften Spielen übernehmen.
@@ -14,6 +14,7 @@
 - Supabase-Projekt `kneipentour` (Frankfurt), Tabelle `raeume`, Funktion `kneipe` (server/index.ts). Handys kommen nie direkt an die Tabelle.
 
 ## Fallen
+- Keine Uhren im Spiel (Wunsch 27.12.2026: kein Stress). Die Aktion „uhr“ in regeln.js ist unbenutzt.
 - Brettlänge und Würfelgröße hängen von Leuten und Zeit ab. ZUG_SEK = 42 ist geschätzt, nach dem ersten echten Abend anpassen.
 - Neue Karten hinten anhängen und ANZAHL in regeln.js erhöhen.
 - Knöpfe schicken die Nummer des Bildes mit, das man gerade sieht. Alte Bilder ändern nichts.

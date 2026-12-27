@@ -56,11 +56,11 @@
   const ART = {
     mut: { name: 'Mutprobe', kurz: 'Machen oder trinken' },
     eher: { name: 'Wer würde eher …', kurz: 'Abstimmen, die meisten Stimmen trinken' },
-    kategorie: { name: 'Kategorie', kurz: 'Reihum nennen, 10 Sekunden Zeit' },
+    kategorie: { name: 'Kategorie', kurz: 'Reihum nennen. Wem nichts mehr einfällt, der trinkt' },
     alle: { name: 'Alle, die …', kurz: 'Wen es trifft, der trinkt' },
     regel: { name: 'Hausregel', kurz: 'Gilt, bis die nächste kommt' },
     joker: { name: 'Freie Wahl', kurz: 'Du suchst den Stapel aus' },
-    wasserfall: { name: 'Wasserfall', kurz: 'Alle trinken los. Aufhören darf man erst, wenn die Person davor aufhört. Nach 10 Sekunden ist für alle Schluss.' },
+    wasserfall: { name: 'Wasserfall', kurz: 'Alle trinken los. Aufhören darf man erst, wenn die Person davor aufhört. Nach ein paar Schlucken ist für alle Schluss.' },
     becher: { name: 'Becherwurf', kurz: 'Ball einmal auf dem Tisch aufkommen lassen und in den Becher treffen. Alle gleichzeitig. Wer als Letztes trifft, trinkt.' },
     slot: { name: 'Spielautomat', kurz: 'Zieh den Hebel. Drei gleiche bringen fette Gewinne, ein Paar 1 Schluck zum Verteilen, eine Niete kostet 1 Schluck.' },
     ereignis: { name: 'Unterwegs', kurz: 'Irgendwas passiert immer' },
