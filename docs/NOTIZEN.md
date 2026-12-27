@@ -15,7 +15,7 @@
 
 ## Große Runde Extras (27.12.2026, nachmittags)
 - „Alle, die …“ ist jetzt das Glücksrad mit 24 Gruppen. Auch der Wasserfall trifft nur eine Gruppe. Nie trinken einfach alle.
-- Items: 6 Stück, höchstens 3 in der Tasche, jeder startet mit einem. Inhalt sieht nur der Besitzer (Server schickt anderen nur die Anzahl).
+- Items: 12 Stück (6 Retter, 6 vor dem Wurf), höchstens 3 in der Tasche, jeder startet mit einem. Inhalt sieht nur der Besitzer (Server schickt anderen nur die Anzahl).
 - Nur einer gewinnt den Döner und wählt ein Vorrecht (ERLASS in karten.js).
 - `casino.js`: Münzwurf, Gewinn, Verlust, Item-Szenen, Glücksrad, Erklärfilm (8 Bilder, je 6 Sekunden). Texte brauchen Zeit zum Lesen: Einblendungen etwa 5 Sekunden, Tippen beendet sie früher.
 
@@ -45,3 +45,11 @@
 ## Stand
 - Live: https://brunnerraf-ai.github.io/kneipentour/ (GitHub Pages, main, /docs)
 - Phase 1 und 3 gebaut, dazu die Extras. Server-Funktion `kneipe` lädt regeln.js und server.js per Commit-Nummer von jsDelivr.
+
+## Stand 27.12., abends
+- 6 Stapel mit je 100 Karten, neu: „Ich hab noch nie“ (ersetzt die freie Wahl am bunten Würfel). Unterwegs: 40 Texte, Effekt = Nummer modulo 8, Reihenfolge der Texte also nicht ändern.
+- Weißer Würfel: höchstens 4.
+- 5 Ereignisse (Happy Hour, Stromausfall, Razzia, Kistenregen, Liebesalarm): kommen zufällig, frühestens nach einer Runde plus 2 Zügen Pause, nie zweimal dasselbe hintereinander.
+- Versteckte Fallen: etwa eine auf 9 Felder, jede geht einmal los. Der Server verschickt nur `entdeckt`, nie `fallen`.
+- Nach einer Strafe wartet das Spiel, bis alle „Ich trinke, Prost!“ getippt haben. Nach 40 Sekunden Stillstand geht es trotzdem weiter. Keine sichtbare Uhr.
+- Alle Handys hören Würfel, Glücksrad und Automat.

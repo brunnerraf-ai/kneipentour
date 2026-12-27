@@ -27,7 +27,7 @@
       else if (op === 'tun') {
         const id = r.geraet && b.fuer ? b.fuer : okToken(token) ? meine() : null;
         if (b.nr && r.letzte && r.letzte[id] === b.nr) return fertig(x.version); // doppelt gesendet nach einem Funkloch
-        if (b.stand != null && b.stand !== r.nr && !['raus', 'ohne', 'einstellen', 'regelneu', 'regelweg', 'zocken', 'item'].includes(b.a)) return fertig(x.version); // Knopf gehörte zu einem alten Bild
+        if (b.stand != null && b.stand !== r.nr && !['raus', 'ohne', 'einstellen', 'regelneu', 'regelweg', 'zocken', 'item', 'getrunken'].includes(b.a)) return fertig(x.version); // Knopf gehörte zu einem alten Bild
         R.tun(r, id, b, now);
         if (b.nr) (r.letzte = r.letzte || {})[id] = String(b.nr).slice(0, 20);
       } else nein('Unbekannte Anfrage');

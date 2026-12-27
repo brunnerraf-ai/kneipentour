@@ -2,9 +2,9 @@
    Die Straße ist ein stehendes Bild. Darüber liegen die Figuren als eigene Ebenen, nur sie bewegen sich. */
 (function (root) {
   'use strict';
-  const FARBE = { mut: '#e4472f', eher: '#8a5cd6', kategorie: '#2f86d6', alle: '#35a058', regel: '#f0b429', joker: '#1b1a17' }, G = () => root.Grafik;
+  const FARBE = { mut: '#e4472f', eher: '#8a5cd6', kategorie: '#2f86d6', alle: '#35a058', regel: '#f0b429', nie: '#17a2a2' }, G = () => root.Grafik;
   const Z = 'fill="none" stroke="#1b1a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
-  const torte = ['mut', 'eher', 'kategorie', 'alle', 'regel', 'joker'].map((a, i) => { const p = w => `${(Math.cos(w) * 16).toFixed(1)} ${(Math.sin(w) * 16).toFixed(1)}`, w = (i * 60 - 90) * Math.PI / 180; return `<path d="M0 0L${p(w)}A16 16 0 0 1 ${p(w + Math.PI / 3)}z" fill="${FARBE[a]}" stroke="#f3e6c8" stroke-width="2"/>`; }).join('') + '<circle r="6.500" fill="#f3e6c8"/><circle r="2.500" fill="#1b1a17"/>';
+  const torte = ['mut', 'eher', 'kategorie', 'alle', 'regel', 'nie'].map((a, i) => { const p = w => `${(Math.cos(w) * 16).toFixed(1)} ${(Math.sin(w) * 16).toFixed(1)}`, w = (i * 60 - 90) * Math.PI / 180; return `<path d="M0 0L${p(w)}A16 16 0 0 1 ${p(w + Math.PI / 3)}z" fill="${FARBE[a]}" stroke="#f3e6c8" stroke-width="2"/>`; }).join('') + '<circle r="6.500" fill="#f3e6c8"/><circle r="2.500" fill="#1b1a17"/>';
   const ZEICHEN = {
     item: `<rect x="-13" y="-3" width="26" height="16" fill="#fff" stroke="#1b1a17" stroke-width="3" stroke-linejoin="round"/><path d="M-15-9h30v7h-30zM0-9V13M0-9q-11 0-9-6 4-4 9 6 5-10 9-6 2 6-9 6" fill="#ffd24a" stroke="#1b1a17" stroke-width="2.600" stroke-linejoin="round"/>`,
     karte: torte,
@@ -14,6 +14,8 @@
     slot: `<rect x="-15" y="-9" width="30" height="18" rx="3" fill="#fff" stroke="#1b1a17" stroke-width="3"/><path d="M-5-9V9M5-9V9" stroke="#1b1a17" stroke-width="2"/><path d="M-13-3h6l-4 8M-3-3h6l-4 8M7-3h6l-4 8" fill="none" stroke="#d6336c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`
   }, GRUND = { item: '#8a5cd6', slot: '#d6336c', karte: '#f3e6c8', wasserfall: '#2f86d6', becher: '#e4472f', ereignis: '#f0b429' };
 
+  // Entdeckte Falle: offener Gully mit Augen
+  const LOCH = '<ellipse cy="3" rx="15" ry="11" fill="#1b1a17"/><ellipse cy="3" rx="15" ry="11" fill="none" stroke="#5b6b78" stroke-width="3"/><circle cx="-5" cy="3" r="3" fill="#ffd24a"/><circle cx="5" cy="3" r="3" fill="#ffd24a"/>';
   function lage(n, hoch, form) {
     const W = hoch ? 900 : Math.round(1000 * Math.max(1.150, Math.min(1.750, form))), H = hoch ? Math.round(900 / Math.max(.560, Math.min(.900, form))) : 1000;
     const reihen = hoch ? (n <= 30 ? 5 : n <= 44 ? 6 : 7) : (n <= 30 ? 3 : n <= 44 ? 4 : 5), sp = Math.ceil(n / reihen);
@@ -30,7 +32,7 @@
     constructor(el) { this.el = el; this.schluessel = ''; }
     zeichnen(s) {
       const bw = this.el.clientWidth, bh = this.el.clientHeight; if (!bw || !bh) return false;
-      const form = Math.round(bw / bh * 20) / 20 || 1, hoch = form < 1.150, k = [s.brett, bw, bh, s.leute.map(p => p.id + p.figur)].join('|');
+      const form = Math.round(bw / bh * 20) / 20 || 1, hoch = form < 1.150, ent = s.entdeckt || {}, k = [s.brett, Object.keys(ent), bw, bh, s.leute.map(p => p.id + p.figur)].join('|');
       if (k === this.schluessel) return false;
       this.schluessel = k; const L = this.L = lage(s.brett.length, hoch, form), R = root.Regeln.ORTE, f = L.r / 24, g = G(), z = g.zufall(s.brett.length * 7 + 3), n = s.brett.length;
       this.m = Math.min(bw / L.W, bh / L.H); this.x0 = (bw - L.W * this.m) / 2; this.y0 = (bh - L.H * this.m) / 2;
@@ -47,7 +49,7 @@
       }
       const felder = s.brett.map((a, i) => {
         const [x, y] = L.p[i], o = a.startsWith('ort'), rand = a === 'start' || a === 'ziel', art = o ? 'karte' : a;
-        return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cy="${L.r * .200}" rx="${L.r * 1.060}" ry="${L.r}" fill="#0a1513" opacity=".5"/><circle r="${L.r}" fill="${rand ? '#ffb74a' : GRUND[art]}" stroke="${o ? '#ffb74a' : '#0a1513'}" stroke-width="${o ? L.r * .180 : 3.500}"/>${art === 'karte' ? `<circle r="${L.r * .820}" fill="none" stroke="#c9a96a" stroke-width="1.600" stroke-dasharray="2.500 3.500"/>` : `<circle r="${L.r * .820}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.800"/>`}${rand ? `<text y="${L.r * .180}" text-anchor="middle" font-size="${L.r * .520}" class="ortname dunkel">${a === 'start' ? 'Los' : 'Ziel'}</text>` : `<g transform="scale(${(f * (art === 'karte' ? .930 : 1)).toFixed(2)})">${ZEICHEN[art]}</g>`}</g>`;
+        return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cy="${L.r * .200}" rx="${L.r * 1.060}" ry="${L.r}" fill="#0a1513" opacity=".5"/><circle r="${L.r}" fill="${rand ? '#ffb74a' : GRUND[art]}" stroke="${o ? '#ffb74a' : '#0a1513'}" stroke-width="${o ? L.r * .180 : 3.500}"/>${art === 'karte' ? `<circle r="${L.r * .820}" fill="none" stroke="#c9a96a" stroke-width="1.600" stroke-dasharray="2.500 3.500"/>` : `<circle r="${L.r * .820}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.800"/>`}${rand ? `<text y="${L.r * .180}" text-anchor="middle" font-size="${L.r * .520}" class="ortname dunkel">${a === 'start' ? 'Los' : 'Ziel'}</text>` : `<g transform="scale(${(f * (art === 'karte' ? .930 : 1)).toFixed(2)})">${ent[i] != null ? LOCH : ZEICHEN[art]}</g>`}</g>`;
       }).join('');
       const d = weg(L.p), str = (f, w, x) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" ${x || ''}/>`;
       const himmel = L.p[0][1] - fuss; let busch = `<path d="M-900 ${L.H - 22}H${L.W + 900}v200H-900z" fill="#1d4a34"/><path d="M-900 ${L.H - 22}H${L.W + 900}" stroke="#0a1513" stroke-width="4"/>`;
