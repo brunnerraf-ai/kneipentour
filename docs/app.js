@@ -5,7 +5,7 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const NUR_GERAET = !!window.NUR_GERAET;
   let ruhig = N.ich.ruhig != null ? N.ich.ruhig : matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const HOP = () => (ruhig ? 90 : 260); document.body.classList.toggle('ruhig', ruhig);
+  const HOP = () => (ruhig ? 90 : 260); document.body.classList.toggle('ruhig', ruhig); FX.stellen({ ruhig, ton: N.ich.ton !== false });
   let rolle = null, s = null, id = null, stimme = null, alt = null, spielt = false, brett = null, wahl = new Set(), kartenNr = -1, bild = '', letzte = '';
 
   const fig = (p, k, w) => Figuren.svg(p.figur, k, w), leute = () => s.leute, wer = i => s.leute.find(p => p.id === i), dran = () => s.leute[s.dran], ich = () => wer(id), chef = () => rolle === 'geraet' || (s.leute[0] && s.leute[0].id === id), binDran = () => rolle === 'geraet' || (rolle === 'handy' && dran() && dran().id === id);
@@ -23,6 +23,7 @@
 
   // ---------- Startseite ----------
   function startseite(code) {
+    fxKey = ''; document.body.classList.remove('party');
     rolle = null; s = alt = null; brett = null; N.verlassen(); app.className = 'start';
     const weiter = N.ich.code && !NUR_GERAET ? `<button class="taste zart" data-s="zurueck">Zurück in Raum ${N.ich.code}</button>` : '';
     app.innerHTML = `<div class="titelbild">${Grafik.kulisse(Math.round(innerWidth * (innerWidth > 700 ? 1 : 1.300)), Math.round(innerHeight * .660 * (innerWidth > 700 ? 1 : 1.300)))}<div class="schild"><h1>Kneipen<br>tour</h1><p>Von Zuhause bis zum Döner um 4 Uhr früh</p></div><div class="parade">${[0, 2, 7, 1, 10].map((i, k) => Figuren.svg(i, 'fig', ['jubel', '', 'prost', '', 'jubel'][k])).join('')}</div></div><div class="wahl">
@@ -68,9 +69,27 @@
         const jetzt = s, wurf = alt && alt.code === jetzt.code && jetzt.zug && jetzt.zuege === alt.zuege + 1 && jetzt.phase !== 'wurf';
         if (jetzt.nr !== kartenNr) { wahl.clear(); kartenNr = jetzt.nr; }
         if (wurf) await wurfZeigen(jetzt); 
-        alt = jetzt; if (rolle) malen(); if (s === jetzt) break;
+        alt = jetzt; if (rolle) { malen(); effekt(jetzt); } if (s === jetzt) break;
       }
     } finally { spielt = false; }
+  }
+  // Welcher Effekt passt zum neuen Bild? Am Handy nur, was einen selbst betrifft, sonst wird es zu viel.
+  let fxKey = '', fxZock = 0, fxZeit = 0;
+  function effekt(j) {
+    const gross = rolle !== 'handy', e = j.ergebnis, a = j.karte && j.karte.art, key = [j.code, j.zuege, j.phase, j.phase === 'wurf' ? j.dran : '', a, !!(e && e.geschenk)].join(), zk = e ? e.trinken.filter(t => t.zock).length : 0, meins = e && e.trinken.find(t => t.id === id);
+    document.body.classList.toggle('party', !!j.happy && j.phase !== 'ende');
+    if (key === fxKey) { if (zk > fxZock) { const t = e.trinken.filter(t => t.zock).find(t => gross || t.id === id); if (t) { const g = (gross ? e.trinken.filter(t => t.zock).slice(-1)[0] : t).zock === 'gewonnen'; if (g) { FX.brunnen(); FX.ton('jackpot'); } else { FX.wackeln(); FX.ton('pech'); } FX.summen(g ? [40, 40, 40, 40, 120] : 400); } } fxZock = zk; return; }
+    const erstes = !fxKey; fxKey = key; fxZock = zk; clearTimeout(fxZeit); if (erstes && j.phase !== 'ende') return;
+    if (j.phase === 'wurf' && binDran() && !gross) { FX.summen([80, 60, 80]); FX.ton('gong'); }
+    if (j.phase === 'ende') { FX.feuerwerk(gross ? 12 : 5); FX.konfetti(); FX.ton('fanfare'); return; }
+    if (e && e.slot) {
+      if (gross || binDran()) FX.ton('walze');
+      fxZeit = setTimeout(() => { if (!gross && !binDran() && !meins) return; const w = e.slot.w, drei = w[0] === w[1] && w[1] === w[2]; if (drei) { FX.korken(110); FX.feuerwerk(5); FX.leuchten(); FX.ton('jackpot'); FX.summen([60, 40, 60, 40, 60, 40, 300]); } else if (e.slot.gut) { FX.brunnen(); FX.ton('gut'); } else { FX.wackeln(); FX.ton('pech'); FX.summen(300); } }, ruhig ? 0 : 2400); return;
+    }
+    if (e) { if (e.trinken.length) { if (gross || meins) { FX.schaum(); FX.blasen(); FX.ton('prost'); FX.summen(meins ? 250 : 0); } } else if (gross || binDran()) { FX.konfetti(); FX.ton('gut'); } return; }
+    if (j.phase !== 'karte' && j.phase !== 'abstimmung') return;
+    if (!gross && !binDran()) return;
+    ({ mut: () => { FX.feuer(); FX.ton('feuer'); }, ereignis: () => { FX.leuchten(); FX.wackeln(); FX.ton('blitz'); }, wasser: () => { FX.regen(); FX.ton('regen'); }, wasserfall: () => { FX.bierregen(); FX.ton('regen'); }, regel: () => { FX.wackeln(); FX.ton('stempel'); }, happy: () => { FX.konfetti(); FX.korken(40); FX.ton('party'); }, slot: () => { FX.brunnen(); FX.ton('gut'); } }[a] || (() => { FX.sterne(innerWidth / 2, innerHeight * .3); FX.ton('wusch'); }))();
   }
   // Echter 3D-Würfel: dreht sich auf die richtige Seite
   const LAGE = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]];
@@ -87,9 +106,10 @@
     if (brett) { const pos = {}; pos[p.id] = z.von; brett.setzen({ ...j }, pos); }
     const eins = z.zahl - (z.zwei || 0), art = j.brett[z.nach], bunt = art === 'karte' || art.startsWith('ort');
     w.innerHTML = `<div class="wurf"><p>${fig(p, 'mittel', 'jubel')}${esc(p.name)}${z.taxi ? ' nimmt ein Taxi' : ' würfelt'}</p><div class="paar ${z.zwei ? 'drei' : ''}">${weisser(eins, 0)}${z.zwei ? weisser(z.zwei, 1) : ''}${bunter(z.farbe, 2)}</div><b class="nachher">${z.zahl}${z.taxi ? ' + ' + R.TAXI : ''} vor${bunt ? `<em style="--f:${FARBE[z.farbe]}">${ART[z.farbe].name}</em>` : ''}</b></div>`;
+    const hier = brett || p.id === id; if (z.taxi && hier) FX.taxi(); if (hier) FX.ton('wuerfel');
     w.classList.add('an'); await warte(ruhig ? 300 : 1450); if (w.firstChild) w.firstChild.classList.add('da'); await warte(ruhig ? 500 : 900); w.classList.remove('an');
-    if (brett) await brett.laufen(j, p.id, z.von, z.nach, HOP()); else await warte((z.nach - z.von) * HOP());
-    if (z.ort != null) { if (brett) banner(R.ORTE[z.ort], p.name + ' bekommt einen Strich'); await warte(ruhig ? 300 : 1100); }
+    if (brett) await brett.laufen(j, p.id, z.von, z.nach, HOP(), (da, [bx, by]) => { const f = $('#brett').getBoundingClientRect(); FX.staub(f.left + bx, f.top + by); if (da) FX.sterne(f.left + bx, f.top + by); FX.ton(da ? 'landen' : 'hop'); }); else await warte((z.nach - z.von) * HOP());
+    if (z.ort != null) { if (brett) { banner(R.ORTE[z.ort], p.name + ' bekommt einen Strich'); FX.ton('gut'); } await warte(ruhig ? 300 : 1100); }
     else if (brett && j.phase !== 'ende' && j.zuege % 3 === 1) { const l = Karten.RUF[z.taxi ? 'taxi' : z.zahl === 1 ? 'kurz' : z.zahl > 5 ? 'weit' : 'normal']; brett.rufen(z.nach, l[(j.zuege * 7 + z.zahl) % l.length]); await warte(ruhig ? 700 : 1300); }
     else await warte(300);
   }
@@ -164,7 +184,7 @@
   function qr() { const q = qrcode(0, 'M'); q.addData(link()); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); }
   function lobby() {
     const l = s.leute, genug = l.length >= R.MIN;
-    if (rolle === 'tv') { app.className = 'tv lobby'; setze(`${Grafik.kulisse(1600, 900, 'leer')}<section class="tuer"><h1>Kneipen<br>tour</h1><div class="qr">${qr()}</div><p>Mit der Handykamera scannen oder Code eingeben</p><strong class="code">${s.code}</strong></section><section class="gaeste"><h2>${l.length ? l.length + ' von ' + R.MAX + ' am Tresen' : 'Der Tresen ist noch leer'}</h2><div class="tresen">${runde(l)}</div><p class="hinweis">${genug ? esc(l[0].name) + ' startet das Spiel am Handy.' : 'Wer zuerst reinkommt, stellt die Runde ein und startet.'}</p></section><button class="ecke" data-a="voll">Vollbild</button>`); return; }
+    if (rolle === 'tv') { app.className = 'tv lobby'; setze(`${Grafik.kulisse(1600, 900, 'leer')}<section class="tuer"><h1>Kneipen<br>tour</h1><div class="qr">${qr()}</div><p>Mit der Handykamera scannen oder Code eingeben</p><strong class="code">${s.code}</strong></section><section class="gaeste"><h2>${l.length ? l.length + ' von ' + R.MAX + ' am Tresen' : 'Der Tresen ist noch leer'}</h2><div class="tresen">${runde(l)}</div><p class="hinweis">${genug ? esc(l[0].name) + ' startet das Spiel am Handy.' : 'Wer zuerst reinkommt, stellt die Runde ein und startet.'}</p></section><button class="ecke" data-a="voll">Vollbild und Ton</button>`); return; }
     if (rolle === 'geraet') {
       app.className = 'handy form'; const w = $('#name') ? $('#name').value : '';
       if (setze(`<header><b>Wer ist dabei?</b><span>${l.length} von ${R.MAX}</span></header>${runde(l, true)}${l.length < R.MAX ? personForm('Hinzufügen') : ''}${einstellungen()}${taste('start', genug ? 'Losziehen' : 'Mindestens 2 Leute eintragen', 'haupt riesig', genug ? '' : 'disabled')}${taste('heim', 'Zurück', 'zart')}`)) { formAn(); if (w && $('#name') && !l.some(p => p.name === w.trim())) $('#name').value = w; }
@@ -193,7 +213,7 @@
   function tisch() {
     const letzteRunde = Math.max(...s.leute.map(p => p.feld)) >= s.brett.length - 8;
     const g = rolle === 'geraet', ph = s.phase, d = dran(); app.className = 'tv tisch' + (g ? ' geraet' : '');
-    if (!$('#feld')) { bild = ''; app.innerHTML = `<div id="feld"><div id="brett"></div><div id="wuerfel"></div><div id="karte"></div></div><aside id="seite"></aside>${g ? '' : '<button class="ecke" data-a="voll">Vollbild</button>'}`; brett = new Brett($('#brett')); }
+    if (!$('#feld')) { bild = ''; app.innerHTML = `<div id="feld"><div id="brett"></div><div class="disco"><i></i><i></i><i></i><i></i></div><div id="wuerfel"></div><div id="karte"></div></div><aside id="seite"></aside>${g ? '' : '<button class="ecke" data-a="voll">Vollbild und Ton</button>'}`; brett = new Brett($('#brett')); }
     const l = s.leute;
     $('#seite').innerHTML = `${ph === 'ende' ? '' : `<div class="jetzt">${fig(d)}<div><small>Jetzt dran</small><b>${esc(d.name)}</b></div></div>${happy()}`}${g && ph === 'wurf' ? wurfKnopf() : ''}<div class="liste ${l.length > 7 ? 'voll' : ''}">${l.map((p, i) => `<div class="${i === s.dran && ph !== 'ende' ? 'an' : ''}">${fig(p)}<span>${esc(p.name)}</span>${konto(p)}${striche(p.striche)}</div>`).join('')}</div>${ph === 'ende' ? '' : regelText()}${g ? `<div class="reihe unten">${taste('regeln', 'Regeln', 'zart')}${taste('menue', 'Menü', 'zart')}</div>` : `<p class="raum">Mitspielen: <b>${s.code}</b></p>`}<div id="hilfe"></div>`;
     if (!brett.zeichnen(s)) brett.setzen(s);
@@ -210,7 +230,7 @@
 
   // ---------- Uhr und Hilfe, wenn jemand schläft ----------
   function tick() {
-    const u = $('[data-uhr]'); if (u) { const r = Math.ceil((u.dataset.uhr - N.jetzt()) / 1000); u.textContent = r > 0 ? Math.min(10, r) : 'Stopp!'; u.classList.toggle('aus', r <= 0); }
+    const u = $('[data-uhr]'); if (u) { const r = Math.ceil((u.dataset.uhr - N.jetzt()) / 1000); const neu = r > 0 ? String(Math.min(10, r)) : 'Stopp!'; if (u.textContent !== neu) { u.textContent = neu; if (rolle !== 'handy' || binDran()) FX.ton(r > 0 ? 'tick' : r > -2 ? 'gong' : ''); } u.classList.toggle('aus', r <= 0); }
     const h = $('#hilfe'); if (h && s && rolle === 'handy') { const zeig = !binDran() && !['lobby', 'ende'].includes(s.phase) && (N.jetzt() - s.seit > 46000); if (zeig !== !!h.firstChild) h.innerHTML = zeig ? taste('ueberspringen', esc(dran().name) + ' überspringen', 'zart') : ''; }
   }
   setInterval(tick, 200);
@@ -222,7 +242,8 @@
     if (a === 'heim' || a === 'startseite') { zu(); if (rolle !== 'geraet') history.replaceState(null, '', location.pathname); return startseite(); }
     if (a === 'voll') { const D = document, f = D.documentElement; return D.fullscreenElement ? D.exitFullscreen() : (f.requestFullscreen || f.webkitRequestFullscreen || (() => melden('Hier geht kein Vollbild. Leg die Seite auf den Home-Bildschirm.'))).call(f); }
     if (a === 'zu') return zu();
-    if (a === 'ruhe') { ruhig = !ruhig; N.merken({ ruhig }); document.body.classList.toggle('ruhig', ruhig); bild = ''; malen(); return zu(); }
+    if (a === 'ton') { N.merken({ ton: N.ich.ton === false }); FX.stellen({ ton: N.ich.ton !== false }); FX.ton('gut'); return auf(menue()); }
+    if (a === 'ruhe') { ruhig = !ruhig; N.merken({ ruhig }); document.body.classList.toggle('ruhig', ruhig); FX.stellen({ ruhig }); bild = ''; malen(); return zu(); }
     if (a === 'teilen') { const t = { title: 'Kneipentour', text: 'Komm in die Runde! Code ' + s.code, url: link() }; return navigator.share ? navigator.share(t).catch(() => {}) : navigator.clipboard.writeText(link()).then(() => melden('Link kopiert'), () => melden(link())); }
     if (a === 'brett') { auf('<div id="brettgross"></div>', 'weit'); return new Brett($('#brettgross')).zeichnen(s); }
     if (a === 'regeln') return auf(regeln());
@@ -269,7 +290,7 @@
       <section style="--f:#35a058"><h3>Striche und Schlucke</h3><ul><li><b>Taxi</b> 2 Striche bringen dich 3 Felder weiter.</li><li><b>Doppelt oder nichts</b> Musst du trinken, kannst du zocken. Gewinnst du, trinkst du nichts und darfst die Schlucke verteilen. Verlierst du, wird es doppelt, höchstens ${R.HOECHST}.</li><li><b>Verteilen</b> Vor deinem Wurf gibst du bis zu 4 gesammelte Schlucke an eine Person weiter.</li></ul></section></div>`;
   }
   const regeln = () => `<h2>So geht’s</h2>${taste('karten', 'Alle Karten ansehen')}<p>Wer zuerst beim Döner ankommt, gewinnt. Du würfelst mit zwei Würfeln: Der weiße sagt, wie weit du gehst, der bunte, von welchem Stapel du ziehst.</p><dl>${R.FARBEN.map(f => `<dt style="--f:${FARBE[f]}">${ART[f].name}</dt><dd>${ART[f].kurz}</dd>`).join('')}<dt style="--f:#c4662a">Sonderfelder</dt><dd>Spielautomat, Wasserfall, Becherwurf und Unterwegs. Hier zählt der bunte Würfel nicht.</dd></dl><p><b>Striche</b> bekommst du für geschaffte Mutproben und wenn du genau an einer Kneipe hältst. Für 2 Striche kommt ein Taxi: 3 Felder extra.</p><p><b>Zocken:</b> Musst du trinken, kannst du auf „Doppelt oder nichts“ gehen. Gewonnene Schlucke verteilst du vor deinem Wurf an andere. Es geht nur um Striche und Schlucke, nie um Geld.</p><p><b>Happy Hour</b> kommt ab und zu überraschend: eine Runde lang zwei weiße Würfel und doppelte Schlucke, höchstens 4.</p><p>Zwischendurch gibt es Wasserrunden. Aussetzen ist immer erlaubt.</p>`;
-  const menue = () => { const p = ich(), g = rolle === 'geraet', c = chef(); return `<h2>Menü</h2>${s.phase !== 'ende' ? taste('eigene', 'Eigene Regeln') : ''}${p && !g ? taste('ohne', p.ohne ? 'Wieder mit Alkohol' : 'Ab jetzt alkoholfrei') : ''}${taste('ruhe', ruhig ? 'Bewegungen einschalten' : 'Bewegungen ausschalten (Sparmodus)', 'zart')}${c && s.phase !== 'ende' ? taste('ueberspringen', 'Diesen Zug überspringen') : ''}${c ? s.leute.filter(q => g || q.id !== id).map(q => taste('raus', esc(q.name) + ' herausnehmen', 'zart', `data-wen="${q.id}"`)).join('') : ''}${g ? taste('neuesspiel', 'Spiel beenden und löschen', 'zart') : taste('teilen', 'Link an Freunde schicken') + taste('gehen', 'Spiel verlassen', 'zart')}`; };
+  const menue = () => { const p = ich(), g = rolle === 'geraet', c = chef(); return `<h2>Menü</h2>${s.phase !== 'ende' ? taste('eigene', 'Eigene Regeln') : ''}${p && !g ? taste('ohne', p.ohne ? 'Wieder mit Alkohol' : 'Ab jetzt alkoholfrei') : ''}${taste('ton', N.ich.ton === false ? 'Ton einschalten' : 'Ton ausschalten', 'zart')}${taste('ruhe', ruhig ? 'Bewegungen einschalten' : 'Bewegungen ausschalten (Sparmodus)', 'zart')}${c && s.phase !== 'ende' ? taste('ueberspringen', 'Diesen Zug überspringen') : ''}${c ? s.leute.filter(q => g || q.id !== id).map(q => taste('raus', esc(q.name) + ' herausnehmen', 'zart', `data-wen="${q.id}"`)).join('') : ''}${g ? taste('neuesspiel', 'Spiel beenden und löschen', 'zart') : taste('teilen', 'Link an Freunde schicken') + taste('gehen', 'Spiel verlassen', 'zart')}`; };
 
   let gr; addEventListener('resize', () => { clearTimeout(gr); gr = setTimeout(() => { if (brett && s && s.brett && !spielt) brett.zeichnen(s); }, 200); });
   if ('serviceWorker' in navigator && !NUR_GERAET && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

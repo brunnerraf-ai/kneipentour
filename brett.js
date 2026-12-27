@@ -71,10 +71,10 @@
         if (sofort) { el.getBoundingClientRect(); el.style.transition = ''; }
       });
     }
-    async laufen(s, id, von, nach, ms) {
+    async laufen(s, id, von, nach, ms, beiSchritt) {
       const pos = {}, st = this.el.querySelector(`[data-id="${id}"]`), step = nach > von ? 1 : -1;
       if (st) st.classList.add('laeuft');
-      for (let f = von; f !== nach;) { f += step; pos[id] = f; this.setzen(s, pos); await new Promise(ok => setTimeout(ok, ms)); }
+      for (let f = von; f !== nach;) { f += step; pos[id] = f; this.setzen(s, pos); if (beiSchritt) beiSchritt(f === nach, this.punkt(f)); await new Promise(ok => setTimeout(ok, ms)); }
       if (st) st.classList.remove('laeuft');
       const r = this.el.querySelector('.ring'); if (r) { const [x, y] = this.punkt(nach), d = this.L.r * this.m * 2; r.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px`; r.classList.remove('an'); r.getBoundingClientRect(); r.classList.add('an'); }
     }
