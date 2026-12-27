@@ -13,6 +13,12 @@
 - Bauen: `node bauen.js`. Tests: `node test/regeln.test.js`, dann `node test/dienst.js` und `python3 test/anzeige.py 6 170`.
 - Supabase-Projekt `kneipentour` (Frankfurt), Tabelle `raeume`, Funktion `kneipe` (server/index.ts). Handys kommen nie direkt an die Tabelle.
 
+## Große Runde Extras (27.12.2026, nachmittags)
+- „Alle, die …“ ist jetzt das Glücksrad mit 24 Gruppen. Auch der Wasserfall trifft nur eine Gruppe. Nie trinken einfach alle.
+- Items: 6 Stück, höchstens 3 in der Tasche, jeder startet mit einem. Inhalt sieht nur der Besitzer (Server schickt anderen nur die Anzahl).
+- Nur einer gewinnt den Döner und wählt ein Vorrecht (ERLASS in karten.js).
+- `casino.js`: Münzwurf, Gewinn, Verlust, Item-Szenen, Glücksrad, Erklärfilm (8 Bilder, je 3 Sekunden).
+
 ## Handy-Ansicht
 - Seit 27.12.2026: Das echte Brett ist am Handy immer zu sehen (statt Fortschrittslinie), eigene Figur mit „Du“ markiert. Karten liegen darüber.
 

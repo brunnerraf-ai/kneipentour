@@ -6,12 +6,13 @@
   const Z = 'fill="none" stroke="#1b1a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
   const torte = ['mut', 'eher', 'kategorie', 'alle', 'regel', 'joker'].map((a, i) => { const p = w => `${(Math.cos(w) * 16).toFixed(1)} ${(Math.sin(w) * 16).toFixed(1)}`, w = (i * 60 - 90) * Math.PI / 180; return `<path d="M0 0L${p(w)}A16 16 0 0 1 ${p(w + Math.PI / 3)}z" fill="${FARBE[a]}" stroke="#f3e6c8" stroke-width="2"/>`; }).join('') + '<circle r="6.500" fill="#f3e6c8"/><circle r="2.500" fill="#1b1a17"/>';
   const ZEICHEN = {
+    item: `<rect x="-13" y="-3" width="26" height="16" fill="#fff" stroke="#1b1a17" stroke-width="3" stroke-linejoin="round"/><path d="M-15-9h30v7h-30zM0-9V13M0-9q-11 0-9-6 4-4 9 6 5-10 9-6 2 6-9 6" fill="#ffd24a" stroke="#1b1a17" stroke-width="2.600" stroke-linejoin="round"/>`,
     karte: torte,
     wasserfall: `<path d="M-11-12v13M-4-13v19M4-13v13M11-12v17" stroke="#fff" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M-14 12q5-5 9.500 0t9.500 0 9.500 0" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>`,
     becher: `<path d="M-10-3H10L7 14H-7z" fill="#fff" stroke="#1b1a17" stroke-width="3" stroke-linejoin="round"/><circle cx="4" cy="-11" r="4.500" fill="#fff" stroke="#1b1a17" stroke-width="2.500"/>`,
     ereignis: `<path d="M3-15-9 2h8l-3 13L9-3H1z" fill="#1b1a17" stroke="#1b1a17" stroke-width="2" stroke-linejoin="round"/>`,
     slot: `<rect x="-15" y="-9" width="30" height="18" rx="3" fill="#fff" stroke="#1b1a17" stroke-width="3"/><path d="M-5-9V9M5-9V9" stroke="#1b1a17" stroke-width="2"/><path d="M-13-3h6l-4 8M-3-3h6l-4 8M7-3h6l-4 8" fill="none" stroke="#d6336c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`
-  }, GRUND = { slot: '#d6336c', karte: '#f3e6c8', wasserfall: '#2f86d6', becher: '#e4472f', ereignis: '#f0b429' };
+  }, GRUND = { item: '#8a5cd6', slot: '#d6336c', karte: '#f3e6c8', wasserfall: '#2f86d6', becher: '#e4472f', ereignis: '#f0b429' };
 
   function lage(n, hoch, form) {
     const W = hoch ? 900 : Math.round(1000 * Math.max(1.150, Math.min(1.750, form))), H = hoch ? Math.round(900 / Math.max(.560, Math.min(.900, form))) : 1000;

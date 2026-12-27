@@ -21,13 +21,13 @@
       const x = await db.laden(code);
       if (!x) nein('Diesen Raum gibt es nicht (mehr)');
       const r = x.state, meine = () => Object.keys(r.geheim).find(i => r.geheim[i] === token) || null;
-      const fertig = v => ({ v, t: now, sicht: R.sicht(r), id: okToken(token) ? meine() : null, stimme: okToken(token) ? r.stimmen[meine()] || null : null });
+      const fertig = v => ({ v, t: now, sicht: R.sicht(r), id: okToken(token) ? meine() : null, stimme: okToken(token) ? r.stimmen[meine()] || null : null, items: okToken(token) && meine() ? (r.leute.find(p => p.id === meine()) || {}).items || [] : [] });
       if (op === 'sehen') return fertig(x.version);
       if (op === 'dazu') { if (!okToken(token)) nein('Bitte lade die Seite neu'); R.dazu(r, b, token); }
       else if (op === 'tun') {
         const id = r.geraet && b.fuer ? b.fuer : okToken(token) ? meine() : null;
         if (b.nr && r.letzte && r.letzte[id] === b.nr) return fertig(x.version); // doppelt gesendet nach einem Funkloch
-        if (b.stand != null && b.stand !== r.nr && !['raus', 'ohne', 'einstellen', 'regelneu', 'regelweg', 'zocken'].includes(b.a)) return fertig(x.version); // Knopf gehörte zu einem alten Bild
+        if (b.stand != null && b.stand !== r.nr && !['raus', 'ohne', 'einstellen', 'regelneu', 'regelweg', 'zocken', 'item'].includes(b.a)) return fertig(x.version); // Knopf gehörte zu einem alten Bild
         R.tun(r, id, b, now);
         if (b.nr) (r.letzte = r.letzte || {})[id] = String(b.nr).slice(0, 20);
       } else nein('Unbekannte Anfrage');

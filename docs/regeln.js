@@ -3,8 +3,10 @@
 (function (root) {
   'use strict';
   const MAX = 11, MIN = 2, STAPEL = ['mut', 'eher', 'kategorie', 'alle', 'regel'], FARBEN = STAPEL.concat('joker'),
-    ANZAHL = { mut: 12, eher: 12, kategorie: 12, alle: 12, regel: 10, ereignis: 8 },
+    ANZAHL = { mut: 12, eher: 12, kategorie: 12, alle: 24, regel: 10, ereignis: 8 },
     ORTE = ['Eckkneipe', 'Karaokebar', 'Cocktailbar', 'Club', 'Späti'], TAXI = 3, HOECHST = 5, KONTO = 8, WALZE = ['doener', 'bier', 'wasser', 'breze', 'stern'], ZUG_SEK = 42;
+  // Items: drei retten vor der eigenen Strafe, drei setzt man vor dem eigenen Wurf ein
+  const ITEMS = ['schild', 'umleitung', 'kumpel', 'banane', 'klaue', 'doppel'], RETTER = ITEMS.slice(0, 3), TASCHE = 3, ERLASSE = 5;
   const nein = t => { const e = new Error(t); e.user = true; throw e; };
   const zufall = n => { const a = new Uint32Array(1); globalThis.crypto.getRandomValues(a); return a[0] % n; };
   let wuerfel = zufall; // im Test austauschbar
@@ -19,7 +21,7 @@
     const seiten = augen(leute, minuten), n = Math.max(24, Math.min(60, laenge(leute, minuten, seiten))), f = Array(n).fill('karte');
     f[0] = 'start'; f[n - 1] = 'ziel';
     ORTE.forEach((o, i) => { f[Math.round((i + 1) * (n - 1) / (ORTE.length + 1))] = 'ort' + i; });
-    const extra = ['ereignis', 'slot', 'wasserfall', 'ereignis', 'becher', 'slot'];
+    const extra = ['item', 'slot', 'wasserfall', 'item', 'ereignis', 'becher', 'slot', 'item', 'ereignis'];
     for (let i = 3, k = 0; i < n - 1; i += 3) { const j = f[i] === 'karte' ? i : i + 1; if (f[j] === 'karte') f[j] = extra[k++ % extra.length]; }
     return f;
   }
@@ -47,7 +49,7 @@
     if (r.leute.some(p => p.name.toLowerCase() === nm.toLowerCase())) nein('Den Namen gibt es schon');
     const frei = [...Array(MAX).keys()].filter(i => !r.leute.some(p => p.figur === i)), w = +o.figur;
     const id = kennung(6), hinten = r.leute.length && r.phase !== 'lobby' ? Math.min(...r.leute.map(p => p.feld)) : 0;
-    r.leute.push({ id, name: nm, figur: frei.includes(w) ? w : frei[0], ohne: !!o.ohne, fern: !!o.fern, feld: hinten, striche: 0, gut: 0 });
+    r.leute.push({ id, name: nm, figur: frei.includes(w) ? w : frei[0], ohne: !!o.ohne, fern: !!o.fern, feld: hinten, striche: 0, gut: 0, items: r.phase === 'lobby' ? [] : [ITEMS[wuerfel(6)]] });
     r.geheim[id] = token;
     return id;
   }
@@ -65,17 +67,20 @@
     if (r.zug && r.zug.partner === id) r.zug.partner = null;
     if (warDran) { r.karte = r.ergebnis = null; r.stimmen = {}; r.phase = 'wurf'; } else if (r.phase === 'abstimmung') pruefen(r);
   }
+  const finden = p => { p.items = p.items || []; if (p.items.length >= TASCHE) return null; const w = ITEMS[wuerfel(6)]; p.items.push(w); return w; };
+  const streich = (r, was, von, wen, n) => { r.streich = { nr: (r.streich ? r.streich.nr : 0) + 1, was, von, wen: wen || null, n: n || 0 }; };
   function start(r) {
     if (r.phase !== 'lobby') nein('Läuft schon');
     if (r.leute.length < MIN) nein('Ihr braucht mindestens ' + MIN + ' Leute');
-    r.brett = brett(r.leute.length, r.minuten); r.augen = augen(r.leute.length, r.minuten); r.dran = wuerfel(r.leute.length); r.phase = 'wurf'; r.happy = 0; r.happyAb = r.leute.length * 2 + wuerfel(r.leute.length);
+    r.brett = brett(r.leute.length, r.minuten); r.augen = augen(r.leute.length, r.minuten); r.dran = wuerfel(r.leute.length); r.phase = 'wurf'; r.leute.forEach(p => { p.items = [ITEMS[wuerfel(6)]]; }); r.happy = 0; r.happyAb = r.leute.length * 2 + wuerfel(r.leute.length);
   }
   function ziehen(r, art) {
     if (art === 'becher' && (ich(r).fern || r.leute.filter(p => !p.fern).length < 2)) art = STAPEL[wuerfel(STAPEL.length)]; // wer woanders sitzt, kann nicht werfen
     let i = 0;
     if (ANZAHL[art]) { if (!(r.stapel[art] || []).length) r.stapel[art] = mischen(ANZAHL[art]); i = r.stapel[art].pop(); }
     const offen = art === 'regel' ? r.eigene.filter(e => !e.dran) : [];
-    r.karte = { art, i }; r.stimmen = {}; r.ergebnis = null;
+    r.karte = { art, i }; if (art === 'wasserfall') r.karte.g = wuerfel(ANZAHL.alle); // trifft nur eine Gruppe
+    r.stimmen = {}; r.ergebnis = null;
     r.phase = (art === 'eher' || art === 'alle') && !r.geraet ? 'abstimmung' : 'karte';
     if (art === 'regel') {
       r.regel = { i, von: ich(r).id };
@@ -85,9 +90,9 @@
   function wurf(r, taxi) {
     const p = ich(r);
     if (taxi) { if (p.striche < 2) nein('Ein Taxi kostet 2 Striche'); strich(r, p, -2); }
-    const eins = 1 + wuerfel(r.augen || 6), zwei = r.happy ? 1 + wuerfel(r.augen || 6) : 0, zahl = eins + zwei, farbe = FARBEN[wuerfel(6)], von = p.feld, ziel = r.brett.length - 1;
+    const eins = 1 + wuerfel(r.augen || 6), zwei = r.happy || r.doppel ? 1 + wuerfel(r.augen || 6) : 0, zahl = eins + zwei, farbe = FARBEN[wuerfel(6)], von = p.feld, ziel = r.brett.length - 1;
     p.feld = Math.min(ziel, von + zahl + (taxi ? TAXI : 0));
-    r.zuege++;
+    r.zuege++; r.doppel = false;
     r.zug = { wer: p.id, zahl, zwei, farbe, von, nach: p.feld, taxi: !!taxi, partner: null };
     const f = r.brett[p.feld];
     if (f === 'ziel') { r.phase = 'ende'; r.sieger = p.id; r.karte = null; return; }
@@ -125,18 +130,18 @@
     const p = ich(r), x = risiko ? 2 : 1, w = [0, 1, 2].map(() => WALZE[wuerfel(5)]);
     if (!wuerfel(8)) w[1] = w[2] = w[0]; // kleine Hilfe, sonst käme ein Dreier nur jedes 25. Mal
     const drei = w[0] === w[1] && w[1] === w[2], paar = !drei && new Set(w).size === 2; let t, tr = [], n = 0;
-    if (drei && w[0] === 'doener') { strich(r, p, 3 * x); tr = r.leute.filter(q => q !== p).map(q => q.id); n = Math.min(4, x); t = 'JACKPOT! ' + 3 * x + ' Striche für ' + p.name + ', alle anderen trinken.'; }
+    if (drei && w[0] === 'doener') { strich(r, p, 3 * x); konto(p, 3 * x); t = 'JACKPOT! ' + 3 * x + ' Striche und ' + 3 * x + ' Schlucke zum Verteilen für ' + p.name + '.'; }
     else if (drei && w[0] === 'bier') { konto(p, 4 * x); t = 'Freibier! ' + p.name + ' bekommt ' + 4 * x + ' Schlucke zum Verteilen.'; }
     else if (drei && w[0] === 'wasser') t = 'Dreimal Wasser: Alle trinken ein Glas Wasser. Auch gut.';
     else if (drei && w[0] === 'breze') { p.feld = Math.min(r.brett.length - 2, p.feld + 3 * x); t = 'Brezen geben Kraft! ' + p.name + ' läuft ' + 3 * x + ' Felder vor.'; }
-    else if (drei) { strich(r, p, 2 * x); t = 'Sternstunde! ' + 2 * x + ' Striche für ' + p.name + '.'; }
+    else if (drei) { strich(r, p, 2 * x); const it = finden(p); t = 'Sternstunde! ' + 2 * x + ' Striche' + (it ? ' und ein Item' : '') + ' für ' + p.name + '.'; }
     else if (paar) { konto(p, x); t = 'Ein Paar! ' + p.name + ' bekommt ' + (x === 1 ? '1 Schluck' : x + ' Schlucke') + ' zum Verteilen.'; }
     else { tr = [p.id]; n = x; t = 'Niete. Der Automat gewinnt.'; }
     trinkt(r, tr, n); r.ergebnis.text = t; r.ergebnis.slot = { w, risiko: !!risiko, gut: drei || paar };
   }
   function weiter(r, nochmal) {
     r.karte = r.ergebnis = null; r.stimmen = {}; r.zug = r.zug && r.zug.partner ? r.zug : null; r.phase = 'wurf';
-    if (!nochmal) { r.dran = (r.dran + 1) % r.leute.length; if (r.happy) r.happy--; r.geschenkt = false; }
+    if (!nochmal) { r.dran = (r.dran + 1) % r.leute.length; if (r.happy) r.happy--; r.geschenkt = r.benutzt = false; }
     if (r.zuege >= (r.wasserAb || 12)) { r.wasserAb = r.zuege + Math.max(10, r.leute.length * 2); r.karte = { art: 'wasser', i: 0 }; r.phase = 'karte'; r.pause = true; } else if (!r.happy && r.zuege >= r.happyAb) { r.happyAb = r.zuege + r.leute.length * 4; r.karte = { art: 'happy', i: 0 }; r.phase = 'karte'; r.pause = true; }
   }
   // Ein Zug. id = wer drückt. b = { a: Aktion, … }
@@ -148,7 +153,7 @@
     if (a === 'start') { if (!chef) nein('Starten darf nur ' + r.leute[0].name); start(r); return; }
     if (a === 'raus') { const ziel = b.wen || id; if (ziel !== id && !chef) nein('Das darf nur ' + r.leute[0].name); weg(r, ziel); return; }
     if (a === 'ohne') { p.ohne = !p.ohne; return; }
-    if (a === 'nochmal') { if (r.phase !== 'ende') nein('Das Spiel läuft noch'); r.leute.forEach(q => { q.feld = 0; q.striche = 0; q.gut = 0; }); r.eigene.forEach(e => { e.dran = false; }); Object.assign(r, { phase: 'lobby', zug: null, karte: null, stimmen: {}, ergebnis: null, regel: null, zuege: 0, wasserAb: 0, sieger: null, pause: false, dran: 0 }); return; }
+    if (a === 'nochmal') { if (r.phase !== 'ende') nein('Das Spiel läuft noch'); r.leute.forEach(q => { q.feld = 0; q.striche = 0; q.gut = 0; q.items = []; }); r.eigene.forEach(e => { e.dran = false; }); Object.assign(r, { phase: 'lobby', zug: null, karte: null, stimmen: {}, ergebnis: null, regel: null, zuege: 0, wasserAb: 0, sieger: null, erlass: null, streich: null, doppel: false, benutzt: false, geschenkt: false, pause: false, dran: 0 }); return; }
     if (a === 'stimme') {
       if (r.phase !== 'abstimmung') nein('Die Abstimmung ist schon vorbei');
       if (r.karte.art === 'alle' ? !['ja', 'nein'].includes(b.wen) : !wer(r, b.wen)) nein('Diese Wahl gibt es nicht');
@@ -164,6 +169,29 @@
     if (a === 'regelweg') { const i = r.eigene.findIndex(e => e.t === b.text); if (i < 0) return; if (!chef && r.eigene[i].von !== p.name) nein('Das darf nur ' + r.leute[0].name); r.eigene.splice(i, 1); return; }
     if (a === 'regelselbst') { if (r.phase !== 'karte' || r.karte.art !== 'regel') nein('Jetzt gibt es keine Regel zu ändern'); darf(); const t = satz(b.text); if (t.length < 4) nein('Schreib eine Regel mit mindestens 4 Zeichen'); r.regel = { i: r.karte.i, von: ich(r).id, text: t }; r.karte.text = t; r.karte.von = ich(r).name; return; }
     if (a === 'ziehen') { if (r.phase !== 'karte' || r.karte.art !== 'slot') nein('Hier steht kein Automat'); darf(); ziehenSlot(r, b.risiko); return; }
+    if (a === 'oeffnen') { if (r.phase !== 'karte' || r.karte.art !== 'item' || r.karte.auf) nein('Hier steht keine Kiste'); darf(); const g = ich(r); r.karte.auf = true; r.karte.was = finden(g); if (!r.karte.was) strich(r, g, 2); return; }
+    if (a === 'erlass') { // der Döner-Sieger darf genau einmal bestimmen
+      if (r.phase !== 'ende' || !r.sieger) nein('Noch hat niemand den Döner'); if (!r.geraet && id !== r.sieger) nein('Das darf nur, wer den Döner hat'); if (r.erlass) nein('Der Erlass steht schon');
+      const nr = +b.was; if (!(nr >= 0 && nr < ERLASSE)) nein('Diesen Erlass gibt es nicht'); const e = { nr };
+      if (nr === 0) { if (!wer(r, b.wen) || b.wen === r.sieger) nein('Such jemand anderen aus'); e.wen = b.wen; } if (nr === 1) { e.text = satz(b.text); if (e.text.length < 4) nein('Schreib ein Gesetz mit mindestens 4 Zeichen'); }
+      r.erlass = e; return;
+    }
+    if (a === 'item') {
+      const w = String(b.was), i = (p.items || []).indexOf(w), z = wer(r, b.wen); if (i < 0) nein('Das hast du nicht (mehr)');
+      if (w !== 'schild' && w !== 'doppel' && (!z || z === p)) nein('Such jemand anderen aus');
+      if (RETTER.includes(w)) {
+        const t = r.phase === 'ergebnis' && r.ergebnis.trinken.find(q => q.id === id); if (!t || !t.n) nein('Das geht nur, wenn du gerade trinken musst');
+        const n = t.n, dazuN = () => { const o = r.ergebnis.trinken.find(q => q.id === z.id); if (o) { o.n = Math.min(HOECHST, o.n + n); o.via = p.name; o.zock = null; o.item = null; } else r.ergebnis.trinken.push({ id: z.id, n, via: p.name }); };
+        if (w === 'schild') { t.n = 0; t.item = w; } else if (w === 'umleitung') { t.n = 0; t.item = w; t.auf = z.name; dazuN(); } else { t.item = w; t.auf = z.name; dazuN(); }
+        p.items.splice(i, 1); streich(r, w, id, z && w !== 'schild' ? z.id : null, n); return;
+      }
+      if (r.phase !== 'wurf' || !ich(r) || ich(r).id !== id) nein('Das geht nur vor deinem eigenen Wurf'); if (r.benutzt) nein('Nur ein Item pro Zug');
+      let n = 0;
+      if (w === 'banane') { n = Math.min(4, z.feld); z.feld -= n; }
+      if (w === 'klaue') { const dieb = z.items || []; if (dieb.length) { p.items.splice(i, 1); p.items.push(dieb.splice(wuerfel(dieb.length), 1)[0]); r.benutzt = true; streich(r, w, id, z.id, 0); return; } n = Math.min(2, z.striche); strich(r, z, -n); strich(r, p, n); }
+      if (w === 'doppel') r.doppel = true;
+      p.items.splice(i, 1); r.benutzt = true; streich(r, w, id, z && w !== 'doppel' ? z.id : null, n); return;
+    }
     if (a === 'zocken') { // doppelt oder nichts auf die eigene Strafe
       const t = r.phase === 'ergebnis' && r.ergebnis.trinken.find(q => q.id === id); if (!t || t.zock || !t.n || t.n >= HOECHST) nein('Hier kannst du gerade nicht zocken');
       if (wuerfel(2)) { t.zock = 'gewonnen'; t.war = t.n; konto(p, t.n); t.n = 0; } else { t.zock = 'verloren'; t.war = t.n; t.n = Math.min(HOECHST, t.n * 2); } return;
@@ -186,7 +214,7 @@
       trinkt(r, ids, menge(r)); if (!ids.length) r.ergebnis.text = 'Niemand gibt es zu. Glück gehabt!'; return;
     }
     if (a === 'weiter') {
-      if (r.phase !== 'ergebnis' && !(r.phase === 'karte' && ['regel', 'wasserfall', 'ereignis', 'wasser', 'happy'].includes(r.karte.art))) nein('Hier fehlt noch etwas'); darf();
+      if (r.phase !== 'ergebnis' && !(r.phase === 'karte' && ['regel', 'wasserfall', 'ereignis', 'wasser', 'happy'].includes(r.karte.art)) && !(r.phase === 'karte' && r.karte.art === 'item' && r.karte.auf)) nein('Hier fehlt noch etwas'); darf();
       if (r.phase === 'karte' && r.karte.art === 'wasser') { r.karte = null; r.phase = 'wurf'; r.pause = false; return; }
       if (r.phase === 'karte' && r.karte.art === 'happy') { r.karte = null; r.phase = 'wurf'; r.pause = false; r.happy = r.leute.length; r.wasserAb = r.zuege + r.leute.length; return; } // danach gleich Wasser
       if (r.ergebnis && r.ergebnis.geschenk) { r.ergebnis = r.karte = null; r.phase = 'wurf'; return; }
@@ -197,8 +225,9 @@
   }
   function sicht(r) {
     const { geheim, stapel, stimmen, letzte, ...o } = r;
+    if (!r.geraet) o.leute = r.leute.map(({ items, ...p }) => ({ ...p, taschen: (items || []).length })); // was genau drin ist, sieht nur jeder selbst
     return Object.assign({}, o, { gestimmt: Object.keys(stimmen) }); // wer gestimmt hat ja, für wen nein
   }
-  const api = { MAX, MIN, STAPEL, FARBEN, ANZAHL, ORTE, TAXI, HOECHST, WALZE, neu, dazu, tun, sicht, brett, kennung, name, menge, setWuerfel: f => { wuerfel = f || zufall; } };
+  const api = { MAX, MIN, STAPEL, FARBEN, ANZAHL, ORTE, TAXI, HOECHST, WALZE, ITEMS, RETTER, TASCHE, neu, dazu, tun, sicht, brett, kennung, name, menge, setWuerfel: f => { wuerfel = f || zufall; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regeln = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

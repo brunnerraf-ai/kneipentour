@@ -6,7 +6,7 @@ async def main():
     b=await p.chromium.launch()
     async def seite(w,h,mob,name):
       c=await b.new_context(viewport={'width':w,'height':h},has_touch=mob,is_mobile=mob,device_scale_factor=1.5 if mob else 1)
-      s=await c.new_page(); s.on('pageerror',lambda e:fehler.append(name+': '+str(e))); s.on('console',lambda m: fehler.append(name+': '+m.text) if m.type=='error' and 'WebSocket' not in m.text and '404' not in m.text else None); return s
+      await c.add_init_script('window.OHNE_FILM=true'); s=await c.new_page(); s.on('pageerror',lambda e:fehler.append(name+': '+str(e))); s.on('console',lambda m: fehler.append(name+': '+m.text) if m.type=='error' and 'WebSocket' not in m.text and '404' not in m.text else None); return s
     tv=await seite(1920,1080,False,'tv'); await tv.goto('http://localhost:8123/'); await tv.click('[data-s=neu]'); await tv.wait_for_selector('.code'); code=await tv.inner_text('.code'); 
     hs=[]
     for i,n in enumerate(['Lena','Rafael','Mia','Maximilian12','Toni','Sophie','Ben','Jule','Paul','Clara','Finn'][:int(sys.argv[1])]):
@@ -21,8 +21,10 @@ async def main():
       await asyncio.sleep(.5)
       for i,h in enumerate(hs):
         if await h.locator('#wuerfel.an').count(): continue
-        if await h.locator('#fenster.an [data-a=schenken]').count(): await h.locator('#fenster [data-a=schenken]').first.click(); continue
-        ks=h.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):visible, #app.istdran #seite [data-a=wurf], #app.istdran #seite [data-a=schenkwahl]'); n=await ks.count()
+        if await h.locator('#fenster.an').count():
+          z=h.locator('#fenster [data-a]:not([data-a=zu])'); q=await z.count(); await (z.nth(random.randrange(q)) if q else h.locator('#fenster [data-a=zu]').first).click(force=True); continue
+        if await h.locator('.szene').count(): continue
+        ks=h.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):not([data-a=map]):visible, #app.istdran #seite [data-a=wurf], #app.istdran #seite [data-a=schenkwahl], #app.istdran .tasche .geht,#seite [data-a=tasche]'); n=await ks.count()
         if not n: continue
         art=await h.evaluate("(document.querySelector('.deckel .kopf')||{}).textContent||document.querySelector('#seite .jetzt b')?.textContent||''")
         if art not in gesehen and ' ist dran' not in art:
