@@ -24,7 +24,7 @@ async def main():
         if await h.locator('#fenster.an').count():
           z=h.locator('#fenster [data-a]:not([data-a=zu])'); q=await z.count(); await (z.nth(random.randrange(q)) if q else h.locator('#fenster [data-a=zu]').first).click(force=True); continue
         if await h.locator('.szene').count(): continue
-        ks=h.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):not([data-a=map]):visible, #app.istdran #seite [data-a=wurf], #app.istdran #seite [data-a=schenkwahl], #app.istdran .tasche .geht,#seite [data-a=tasche]'); n=await ks.count()
+        ks=h.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):not([data-a=map]):not([data-a=gabeweg]):visible, #app.istdran #seite [data-a=wurf], #app.istdran #seite [data-a=schenkwahl], #app.istdran .tasche .geht,#seite [data-a=tasche]'); n=await ks.count()
         if not n: continue
         art=await h.evaluate("(document.querySelector('.deckel .kopf')||{}).textContent||document.querySelector('#seite .jetzt b')?.textContent||''")
         if art not in gesehen and ' ist dran' not in art:

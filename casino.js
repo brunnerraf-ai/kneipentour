@@ -19,6 +19,21 @@
     return sieg ? gewinn('Gerettet!', n === 1 ? '1 Schluck zum Verteilen' : n + ' Schlucke zum Verteilen') : verlust('Verzockt!', 'Jetzt sind es ' + neu + ' Schlucke');
   }
   const TON = { schild: 'stempel', umleitung: 'wusch', kumpel: 'prost', banane: 'rutsch', klaue: 'wusch', doppel: 'wuerfel' };
+  // Item in zwei Akten: erst wer was spielt, dann was damit passiert
+  let kette = Promise.resolve(), offen = 0;
+  const reihe = f => { offen++; kette = kette.then(f).catch(() => {}).finally(() => { offen--; }); return kette; };
+  const mensch = (p, k, w) => (p ? `<div class="mensch ${k}">${F.svg(p.figur, 'fig', w)}<b>${esc(p.name)}</b></div>` : '');
+  const glaeser = n => `<div class="ladung">${Array.from({ length: Math.max(1, Math.min(5, n)) }, (_, i) => `<i style="--i:${i}">${G.symbol('bier')}</i>`).join('')}<em>${n === 1 ? '1 Schluck' : n + ' Schlucke'}</em></div>`;
+  const itemSzene = o => reihe(async () => {
+    const { was: w, von, wen, n } = o, name = root.Karten.ITEM[w].name; let weiter = false; FX.ton('gong'); FX.sterne(innerWidth / 2, innerHeight * .4);
+    await szene('akt1', `${strahlen}<p class="wer1">${esc(von.name)} spielt ein Item</p><div class="spielt">${mensch(von, 'gross1', 'jubel')}<div class="spielkarte">${G.item(w)}<b>${name}</b></div></div>`, 3400);
+    FX.ton(TON[w]); const mitte = { schild: `${mensch(von, 'links', 'jubel')}<div class="wand">${G.item('schild')}</div><div class="bahn prallt">${glaeser(n)}</div>`, umleitung: `${mensch(von, 'links', 'jubel')}<div class="wegweiser">${G.item('umleitung')}</div><div class="bahn fliegt">${glaeser(n)}</div>${mensch(wen, 'rechts treffer', 'schwips')}`, kumpel: `${mensch(von, 'links zieht', 'prost')}<div class="wegweiser schellen">${G.item('kumpel')}</div>${mensch(wen, 'rechts gezogen', 'prost')}`, banane: `${mensch(von, 'links', 'jubel')}<div class="bahn fliegt">${`<div class="ladung einzeln">${G.item('banane')}</div>`}</div>${mensch(wen, 'rechts rutscher', 'schwips')}`, klaue: `${mensch(von, 'links', 'jubel')}<div class="bahn greift"><div class="ladung einzeln">${G.item('klaue')}</div></div>${mensch(wen, 'rechts treffer', '')}`, doppel: `${mensch(von, 'links', 'jubel')}<div class="wegweiser huepft">${G.item('doppel')}</div>` }[w];
+    const rechts = innerWidth * .5 + Math.min(innerWidth * .46, 600) * .620, y = innerHeight * .4;
+    const t = setTimeout(() => { if (weiter) return; if (w === 'schild') { FX.wackeln(); FX.sterne(innerWidth * .5, y); FX.ton('stempel'); } else if (wen) { FX.sterne(rechts, y); FX.wackeln(); FX.ton(w === 'banane' ? 'rutsch' : 'landen'); if (w === 'umleitung' || w === 'kumpel') FX.platsch(w === 'kumpel' ? innerWidth / 2 : rechts, y); } }, 1750);
+    await szene('akt2 ' + w, `<div class="duell">${mitte}</div><div class="wort klein2" style="--l:${Math.max(9, o.titel.length)}"><b>${esc(o.titel)}</b><span>${esc(o.text)}</span></div>`, 5600); weiter = true; clearTimeout(t);
+  });
+  // Eine Hausregel wurde beschlossen: groß verkünden
+  const regel = (text, von, strafe, ms) => reihe(async () => { FX.ton('fanfare'); FX.konfetti(); setTimeout(() => { FX.wackeln(); FX.ton('stempel'); }, 550); await szene('verkuendet', `${strahlen}<div class="stempel">Neue Regel!</div><div class="grosstafel"><p>${esc(text)}</p></div><p class="unter">${von ? 'Ausgedacht von ' + esc(von) + '. ' : ''}Gilt ab jetzt für alle. Wer sie bricht, trinkt ${esc(strafe)}.</p>`, ms); });
   const item = (w, titel, text) => { FX.ton(TON[w]); if (w === 'schild') FX.wackeln(); FX.sterne(innerWidth / 2, innerHeight * .42); return szene('itemszene ' + w, `${strahlen}<div class="gross">${G.item(w)}</div><div class="wort" style="--l:${Math.max(7, titel.length)}"><b>${esc(titel)}</b><span>${esc(text)}</span></div>`, 4800); };
   // Glücksrad: Feld 0 gewinnt und bleibt oben stehen
   function rad(i) {
@@ -50,5 +65,5 @@
     };
     e.onclick = x => (x.target.closest('.fweiter') ? zu() : vor()); text.onclick = vor; document.body.append(e); film = { zu, fertig }; vor(); return fertig;
   }
-  root.Casino = { gewinn, verlust, muenze, item, rad, korken, film: filmStart, filmLaeuft: () => !!film, filmZu: () => film && film.zu(), stellen: o => { ruhig = !!o.ruhig; } };
+  root.Casino = { itemSzene, regel, frei: () => (offen ? kette : Promise.resolve()), gewinn, verlust, muenze: (...a) => reihe(() => muenze(...a)), item, rad, korken, film: filmStart, filmLaeuft: () => !!film, filmZu: () => film && film.zu(), stellen: o => { ruhig = !!o.ruhig; } };
 })(globalThis);

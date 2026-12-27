@@ -125,19 +125,20 @@
     }
     return nochmal;
   }
-  // Spielautomat: drei Walzen. Risiko verdoppelt Gewinn und Strafe.
+  // Spielautomat: 35 % Gewinn (drei gleiche: 5 Schlucke verteilen), 35 % knapp daneben (Paar, nichts passiert), 30 % Niete.
+  // Erhöhen: bei Gewinn 3 Striche extra, bei Niete doppelte Strafe.
+  const GEWINN = 35, TOPF = 5;
   function ziehenSlot(r, risiko) {
-    const p = ich(r), x = risiko ? 2 : 1, w = [0, 1, 2].map(() => WALZE[wuerfel(5)]);
-    if (!wuerfel(8)) w[1] = w[2] = w[0]; // kleine Hilfe, sonst käme ein Dreier nur jedes 25. Mal
-    const drei = w[0] === w[1] && w[1] === w[2], paar = !drei && new Set(w).size === 2; let t, tr = [], n = 0;
-    if (drei && w[0] === 'doener') { strich(r, p, 3 * x); konto(p, 3 * x); t = 'JACKPOT! ' + 3 * x + ' Striche und ' + 3 * x + ' Schlucke zum Verteilen für ' + p.name + '.'; }
-    else if (drei && w[0] === 'bier') { konto(p, 4 * x); t = 'Freibier! ' + p.name + ' bekommt ' + 4 * x + ' Schlucke zum Verteilen.'; }
-    else if (drei && w[0] === 'wasser') t = 'Dreimal Wasser: Alle trinken ein Glas Wasser. Auch gut.';
-    else if (drei && w[0] === 'breze') { p.feld = Math.min(r.brett.length - 2, p.feld + 3 * x); t = 'Brezen geben Kraft! ' + p.name + ' läuft ' + 3 * x + ' Felder vor.'; }
-    else if (drei) { strich(r, p, 2 * x); const it = finden(p); t = 'Sternstunde! ' + 2 * x + ' Striche' + (it ? ' und ein Item' : '') + ' für ' + p.name + '.'; }
-    else if (paar) { konto(p, x); t = 'Ein Paar! ' + p.name + ' bekommt ' + (x === 1 ? '1 Schluck' : x + ' Schlucke') + ' zum Verteilen.'; }
-    else { tr = [p.id]; n = x; t = 'Niete. Der Automat gewinnt.'; }
-    trinkt(r, tr, n); r.ergebnis.text = t; r.ergebnis.slot = { w, risiko: !!risiko, gut: drei || paar };
+    const p = ich(r), u = wuerfel(100), a = wuerfel(5), b = (a + 1 + wuerfel(4)) % 5, c = [0, 1, 2, 3, 4].filter(x => x !== a && x !== b)[wuerfel(3)], W = i => WALZE[i]; let w, t, tr = [], n = 0; const e = { risiko: !!risiko };
+    if (u < GEWINN) {
+      w = [W(a), W(a), W(a)]; e.topf = TOPF; const extra = [];
+      let st = risiko ? 3 : 0; if (w[0] === 'doener') st += 3; if (st) { strich(r, p, st); extra.push(st + ' Striche'); }
+      if (w[0] === 'stern') { const it = finden(p); if (it) extra.push('1 Item'); else { strich(r, p, 1); extra.push('1 Strich'); } }
+      if (w[0] === 'breze') { p.feld = Math.min(r.brett.length - 2, p.feld + 3); extra.push('3 Felder vor'); }
+      t = p.name + ' verteilt ' + TOPF + ' Schlucke' + (extra.length ? '. Dazu: ' + extra.join(' und ') : '') + '!';
+    } else if (u < GEWINN + 35) { w = wuerfel(3) ? [W(a), W(a), W(b)] : [W(b), W(a), W(a)]; t = 'Knapp daneben! ' + p.name + ' trinkt nichts.'; }
+    else { w = [W(a), W(b), W(c)]; tr = [p.id]; n = risiko ? 2 : 1; t = 'Niete. ' + p.name + ' trinkt ' + (n === 1 ? '1 Schluck.' : n + ' Schlucke.'); }
+    trinkt(r, tr, n); r.ergebnis.text = t; r.ergebnis.slot = Object.assign(e, { w });
   }
   function weiter(r, nochmal) {
     r.karte = r.ergebnis = null; r.stimmen = {}; r.zug = r.zug && r.zug.partner ? r.zug : null; r.phase = 'wurf';
@@ -192,6 +193,11 @@
       if (w === 'doppel') r.doppel = true;
       p.items.splice(i, 1); r.benutzt = true; streich(r, w, id, z && w !== 'doppel' ? z.id : null, n); return;
     }
+    if (a === 'verteilen') { // Automatengewinn: genau so viele Schlucke, wie im Topf sind, auf beliebige andere
+      const e = r.phase === 'ergebnis' && r.ergebnis.slot; if (!e || !e.topf) nein('Hier gibt es nichts zu verteilen'); darf(); const g = ich(r), an = b.an && typeof b.an === 'object' ? b.an : {}, l = r.leute.filter(q => q !== g && Number.isInteger(an[q.id]) && an[q.id] > 0);
+      if (l.reduce((x, q) => x + an[q.id], 0) !== e.topf) nein('Verteile genau ' + e.topf + ' Schlucke');
+      r.ergebnis = { trinken: l.map(q => ({ id: q.id, n: Math.min(HOECHST, an[q.id]) })), text: g.name + ' verteilt den Gewinn!', gewinn: true }; return;
+    }
     if (a === 'zocken') { // doppelt oder nichts auf die eigene Strafe
       const t = r.phase === 'ergebnis' && r.ergebnis.trinken.find(q => q.id === id); if (!t || t.zock || !t.n || t.n >= HOECHST) nein('Hier kannst du gerade nicht zocken');
       if (wuerfel(2)) { t.zock = 'gewonnen'; t.war = t.n; konto(p, t.n); t.n = 0; } else { t.zock = 'verloren'; t.war = t.n; t.n = Math.min(HOECHST, t.n * 2); } return;
@@ -217,6 +223,7 @@
       if (r.phase !== 'ergebnis' && !(r.phase === 'karte' && ['regel', 'wasserfall', 'ereignis', 'wasser', 'happy'].includes(r.karte.art)) && !(r.phase === 'karte' && r.karte.art === 'item' && r.karte.auf)) nein('Hier fehlt noch etwas'); darf();
       if (r.phase === 'karte' && r.karte.art === 'wasser') { r.karte = null; r.phase = 'wurf'; r.pause = false; return; }
       if (r.phase === 'karte' && r.karte.art === 'happy') { r.karte = null; r.phase = 'wurf'; r.pause = false; r.happy = r.leute.length; r.wasserAb = r.zuege + r.leute.length; return; } // danach gleich Wasser
+      if (r.ergebnis && r.ergebnis.slot && r.ergebnis.slot.topf) nein('Verteil erst deinen Gewinn');
       if (r.ergebnis && r.ergebnis.geschenk) { r.ergebnis = r.karte = null; r.phase = 'wurf'; return; }
       weiter(r, r.phase === 'karte' && r.karte.art === 'ereignis' ? ereignis(r) : false); return;
     }

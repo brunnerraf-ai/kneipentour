@@ -60,7 +60,7 @@
     wasserfall: { name: 'Wasserfall', kurz: 'Nur diese Gruppe trinkt los. Aufhören darf man erst, wenn die Person davor aufhört, spätestens nach ein paar Schlucken. Passt es auf niemanden, trinkt, wer dran ist.' },
     becher: { name: 'Becherwurf', kurz: 'Ball einmal auf dem Tisch aufkommen lassen und in den Becher treffen. Alle gleichzeitig. Wer als Letztes trifft, trinkt.' },
     item: { name: 'Überraschungskiste', kurz: 'Mach sie auf. Drin steckt ein Item für deine Tasche.' },
-    slot: { name: 'Spielautomat', kurz: 'Zieh den Hebel. Drei gleiche bringen fette Gewinne, ein Paar 1 Schluck zum Verteilen, eine Niete kostet 1 Schluck.' },
+    slot: { name: 'Spielautomat', kurz: 'Zieh den Hebel! Drei gleiche: Du verteilst 5 Schlucke, an wen du willst.' },
     ereignis: { name: 'Unterwegs', kurz: 'Irgendwas passiert immer' },
     happy: { name: 'Happy Hour!', kurz: 'Eine Runde lang gilt für alle: zwei weiße Würfel, dafür doppelte Schlucke. Danach gibt es Wasser.' },
     wasser: { name: 'Wasserrunde', kurz: 'Alle trinken ein paar große Schlucke Wasser. Zählt für jeden, keine Ausreden.' }
@@ -71,7 +71,7 @@
     kurz: ['Trippel, trippel …', 'Meine Schuhe drücken.', 'Langsam, Freunde!'], weit: ['Wuhuuu!', 'Aus dem Weg!', 'Ich rieche Döner!'],
     ort: ['Eine Runde für alle!', 'Hier riecht’s nach früher.', 'Guten Abend, die Herrschaften!', 'Wir passen da alle rein!'], taxi: ['Fahren Sie dem Döner nach!', 'Stimmt so!']
   };
-  const SLOT = [['doener', 'Jackpot: 3 Striche und 3 Schlucke zum Verteilen'], ['bier', '4 Schlucke zum Verteilen'], ['wasser', 'Alle trinken ein Glas Wasser'], ['breze', '3 Felder vor'], ['stern', '2 Striche und ein Item']];
+  const SLOT = [['doener', '5 Schlucke verteilen und 3 Striche'], ['bier', '5 Schlucke verteilen'], ['wasser', '5 Schlucke verteilen'], ['breze', '5 Schlucke verteilen und 3 Felder vor'], ['stern', '5 Schlucke verteilen und ein Item']];
   const ITEM = {
     schild: { name: 'Türsteher', kurz: 'Blockt deine Strafe', lang: 'Du musst trinken? Der Türsteher lässt die Strafe nicht rein. Du trinkst nichts.', knopf: 'Blocken' },
     umleitung: { name: 'Umleitung', kurz: 'Jemand anderes trinkt', lang: 'Schick deine Strafe komplett an eine Person deiner Wahl.', knopf: 'Umleiten' },

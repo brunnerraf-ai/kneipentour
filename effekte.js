@@ -24,7 +24,7 @@
     for (const p of teile) {
       if ((p.warte -= dt) > 0) continue;
       if (p.start) { p.start(); p.start = null; }
-      p.l -= dt; p.vy += p.g * dt; p.vx *= 1 - p.luft * dt; p.vy *= 1 - p.luft * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.w += p.dw * dt;
+      p.l -= dt; if (p.bahn) { const [a, b] = p.bahn(1 - Math.max(0, p.l) / p.L); p.x = a; p.y = b; } p.vy += p.g * dt; p.vx *= 1 - p.luft * dt; p.vy *= 1 - p.luft * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.w += p.dw * dt;
       if (p.l <= 0) continue;
       x.setTransform(d, 0, 0, d, p.x * d, p.y * d); x.globalAlpha = Math.min(1, p.l / Math.min(.500, p.L)); M[p.art](p);
     }
@@ -43,9 +43,17 @@
     feuer: () => viel(() => { for (let i = 0; i < N(90); i++) neu('flamme', z(0, W), H + 20, { vx: z(-30, 30), vy: z(-H * .550, -H * .150), r: z(14, 34), dw: 0, w: 0, l: z(.8, 1.400), warte: z(0, 1.200) }); }),
     feuerwerk: n => viel(() => { for (let k = 0; k < (n || 7); k++) { const px = z(W * .120, W * .880), py = z(H * .100, H * .450), f = aus(BUNT), w = .200 + k * .550; neu('funke', px, H, { vy: -(H - py) / .7, r: 4, f, l: .7, warte: w, luft: 0 }); neu('ringel', px, py, { r: 150, f, l: .7, warte: w + .700, start: () => { knall(px, py, N(46), Math.min(W, H) * .550, 'funke', () => ({ f: Math.random() < .250 ? '#fff' : f, g: 190, l: z(.9, 1.700) })); FX.ton('knall'); } }); } }),
     staub: (px, py) => viel(() => { for (let i = 0; i < 12; i++) neu('funke', px, py, { vx: z(-130, 130), vy: z(-90, -10), g: 160, f: '#d9cba4', r: z(3, 8), l: z(.3, .6) }); }),
+    platsch: (px, py) => viel(() => { knall(px, py, 46, 620, 'tropfen', () => ({ f: aus(['#ffbf3f', '#ffd98a', '#fff8e6']), g: 1100, r: z(5, 12), l: z(.7, 1.400) })); knall(px, py, 14, 300, 'blase', () => ({ g: -120, r: z(6, 16) })); }),
     sterne: (px, py) => viel(() => knall(px, py, 26, 420, 'funke', () => ({ f: aus(['#ffd24a', '#ffb74a', '#fff8e6']) }))),
     klasse(k, ms) { if (ruhig) return; const b = document.body; b.classList.remove(k); b.getBoundingClientRect(); b.classList.add(k); clearTimeout(FX['_' + k]); FX['_' + k] = setTimeout(() => b.classList.remove(k), ms); },
     wackeln: () => FX.klasse('wackeln', 520), leuchten: () => FX.klasse('leuchten', 700),
+    // Leuchtkugel fliegt im Bogen von a nach b und platzt dort
+    komet: (ax, ay, bx, by, f, warte) => viel(() => {
+      const w = warte || 0, D = 1.300, hx = (ax + bx) / 2, hy = Math.min(ay, by) - H * .300, bahn = q => { const e = q * q * (3 - 2 * q), i = 1 - e; return [i * i * ax + 2 * i * e * hx + e * e * bx, i * i * ay + 2 * i * e * hy + e * e * by]; }, farben = f || ['#ffbf3f', '#ffd98a', '#fff8e6'];
+      for (let i = 0; i < 46; i++) { const q = i / 46, [px, py] = bahn(q); neu('funke', px + z(-6, 6), py + z(-6, 6), { vx: z(-30, 30), vy: z(-20, 60), f: aus(farben), r: z(4, 10), l: z(.4, .9), warte: w + q * D }); }
+      neu('korken', ax, ay, { bahn, r: 26, f: farben[0], l: D, warte: w, dw: 14 });
+      neu('ringel', bx, by, { r: 130, f: farben[0], l: .7, warte: w + D, start: () => { knall(bx, by, 40, 480, 'tropfen', () => ({ f: aus(farben), r: z(4, 9), g: 900 })); FX.ton('landen'); } });
+    }),
     // Schaumwelle, die einmal über den Bildschirm schwappt
     schaum() { if (ruhig) return; const e = document.createElement('div'); e.className = 'schaum'; e.innerHTML = `<svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 90V50q30-44 80-20 40-50 100-16 50-40 110 4 60-42 120 2 50-40 110-4 60-36 110 6 50-46 120-6 50-36 110 2 60-40 110 0 60-34 110 6 60-30 120 10v66z" fill="#fff8e6"/></svg><i></i>`; document.body.append(e); setTimeout(() => e.remove(), 1500); },
     taxi() { if (ruhig) return; const e = document.createElement('div'); e.className = 'taxi'; e.innerHTML = `<svg viewBox="0 0 240 110"><path d="M8 76q0-24 26-26l22-32q5-7 14-7h72q9 0 15 7l26 32 34 6q14 3 14 18v12H8z" fill="#ffd24a" stroke="#1b1a17" stroke-width="6" stroke-linejoin="round"/><path d="M66 48l16-24h28v24zM120 24h22q5 0 8 4l15 20h-45z" fill="#bfe0ff" stroke="#1b1a17" stroke-width="5" stroke-linejoin="round"/><path d="M92 0h42v13H92z" fill="#fff" stroke="#1b1a17" stroke-width="5"/><text x="113" y="11" text-anchor="middle" style="font:700 12px Text;fill:#1b1a17">TAXI</text><path d="M20 66h200" stroke="#1b1a17" stroke-width="7" stroke-dasharray="9 9"/><g fill="#333" stroke="#1b1a17" stroke-width="6"><circle cx="58" cy="86" r="18"/><circle cx="180" cy="86" r="18"/></g><g fill="#ddd"><circle cx="58" cy="86" r="6"/><circle cx="180" cy="86" r="6"/></g><path d="M230 66l10 3v8h-10z" fill="#fff"/></svg>`; document.body.append(e); FX.ton('hupe'); setTimeout(() => e.remove(), 1900); },

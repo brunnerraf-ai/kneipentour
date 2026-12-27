@@ -52,7 +52,7 @@
       const d = weg(L.p), str = (f, w, x) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" ${x || ''}/>`;
       const himmel = L.p[0][1] - fuss; let busch = `<path d="M-900 ${L.H - 22}H${L.W + 900}v200H-900z" fill="#1d4a34"/><path d="M-900 ${L.H - 22}H${L.W + 900}" stroke="#0a1513" stroke-width="4"/>`;
       for (let x = -200; x < L.W + 200; x += 46 + z() * 80) { const b = 9 + z() * 9; busch += `<path d="M${x.toFixed(0)} ${L.H - 18}q-4-${b.toFixed(0)} 12-${b.toFixed(0)} 4-14 18-10 14-2 15 10 14 0 10 ${b.toFixed(0)}z" fill="${z() < .5 ? '#2f6b45' : '#28583c'}" stroke="#0a1513" stroke-width="3.500" stroke-linejoin="round"/>`; }
-      this.el.innerHTML = `<svg class="strasse" viewBox="0 0 ${L.W} ${L.H}" preserveAspectRatio="xMidYMid meet"><defs>${g.farben}</defs><path d="M-900-900h${L.W + 1800}v902H-900z" fill="#2b2350"/><path d="M-900 0h${L.W + 1800}v${himmel}H-900z" fill="url(#himmel)"/>${g.sterne(L.W, himmel * .600, 46, z)}${g.mond(L.W * .620, himmel * .280, Math.min(30, himmel * .150))}<g>${reihen}</g>${str('#0a1513', L.r * 1.900)}${str('#6d8580', L.r * 1.760)}${str('#2c4147', L.r * 1.560)}${str('#3b545a', L.r * 1.200, `stroke-dasharray="2 ${(L.r * .420).toFixed(0)}"`).replace('stroke-linecap="round"', 'stroke-linecap="butt"')}${felder}${busch}</svg><div class="ring"></div>${s.leute.map(p => `<div class="stein" data-id="${p.id}"><div class="wipp">${root.Figuren.svg(p.figur)}</div></div>`).join('')}<div class="ruf"></div>`;
+      this.el.innerHTML = `<svg class="strasse" viewBox="0 0 ${L.W} ${L.H}" preserveAspectRatio="xMidYMid meet"><defs>${g.farben}</defs><path d="M-900-900h${L.W + 1800}v902H-900z" fill="#2b2350"/><path d="M-900 0h${L.W + 1800}v${himmel}H-900z" fill="url(#himmel)"/>${g.sterne(L.W, himmel * .600, 46, z)}${g.mond(L.W * .620, himmel * .280, Math.min(30, himmel * .150))}<g>${reihen}</g>${str('#0a1513', L.r * 1.900)}${str('#6d8580', L.r * 1.760)}${str('#2c4147', L.r * 1.560)}${str('#3b545a', L.r * 1.200, `stroke-dasharray="2 ${(L.r * .420).toFixed(0)}"`).replace('stroke-linecap="round"', 'stroke-linecap="butt"')}${felder}${busch}</svg><div class="ring"></div>${s.leute.map(p => `<div class="stein" data-id="${p.id}"><div class="wipp">${root.Figuren.svg(p.figur)}${G().krone()}</div></div>`).join('')}<div class="ruf"></div>`;
       this.setzen(s, null, true);
       return true;
     }
@@ -60,6 +60,7 @@
     setzen(s, anders, sofort) {
       if (!this.L) return;
       const auf = {}, R = this.L.r * this.m; for (const p of s.leute) { const f = Math.min(anders && anders[p.id] != null ? anders[p.id] : p.feld, s.brett.length - 1); (auf[f] = auf[f] || []).push(p); }
+      const vorn = Math.max(...s.leute.map(p => p.feld)), erster = vorn > 0 && s.leute.filter(p => p.feld === vorn);
       const dran = s.phase !== 'ende' && s.leute[s.dran] && s.leute[s.dran].id;
       for (const f in auf) auf[f].forEach((p, i, l) => {
         const el = this.el.querySelector(`[data-id="${p.id}"]`); if (!el) return;
@@ -68,7 +69,7 @@
         if (sofort) el.style.transition = 'none';
         el.style.transform = `translate(${(x + Math.cos(w) * r).toFixed(1)}px,${(y + oy + R * .420).toFixed(1)}px) scale(${(gr / 100).toFixed(3)})`;
         el.style.zIndex = Math.round(10 + (y + oy) / 4) + (p.id === dran ? 2 : 0);
-        el.classList.toggle('dran', p.id === dran);
+        el.classList.toggle('dran', p.id === dran); el.classList.toggle('erster', !!erster && erster.length === 1 && erster[0] === p);
         if (sofort) { el.getBoundingClientRect(); el.style.transition = ''; }
       });
     }
@@ -79,6 +80,8 @@
       if (st) st.classList.remove('laeuft');
       const r = this.el.querySelector('.ring'); if (r) { const [x, y] = this.punkt(nach), d = this.L.r * this.m * 2; r.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px`; r.classList.remove('an'); r.getBoundingClientRect(); r.classList.add('an'); }
     }
+    // Mitte einer Figur auf dem Bildschirm
+    wo(s, id) { const p = s.leute.find(q => q.id === id), b = this.el.getBoundingClientRect(); if (!p || !this.L) return null; const [x, y] = this.punkt(Math.min(p.feld, s.brett.length - 1)); return [b.left + x, b.top + y - this.L.r * this.m]; }
     // Zwischenruf über einer Figur
     rufen(feld, text) {
       const r = this.el.querySelector('.ruf'); if (!r) return; const [x, y] = this.punkt(feld), b = this.el.clientWidth;

@@ -18,7 +18,7 @@ with sync_playwright() as p:
       if s.locator('#fenster.an').count():
         z=s.locator('#fenster [data-a]:not([data-a=zu])'); q=z.count(); (z.nth(random.randrange(q)) if q else s.locator('#fenster [data-a=zu]').first).click(force=True); continue
       if s.locator('.szene').count(): s.locator('.szene').first.click(force=True); s.wait_for_timeout(300); continue
-      l=s.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):not([data-a=map])'+(':not([data-a=retten])' if random.random()<.7 else '')) if art or s.locator('#karte.an .stapel').count() else s.locator('#seite [data-a=wurf],#seite [data-a=taxi],#seite [data-a=schenkwahl]'+(',#seite [data-a=tasche]' if random.random()<.15 else '')); m=l.count()
+      l=s.locator('#karte.an [data-a]:not([disabled]):not([data-a=regeltippen]):not([data-a=map]):not([data-a=gabeweg])'+(':not([data-a=retten])' if random.random()<.7 else '')) if art or s.locator('#karte.an .stapel').count() else s.locator('#seite [data-a=wurf],#seite [data-a=taxi],#seite [data-a=schenkwahl]'+(',#seite [data-a=tasche]' if random.random()<.15 else '')); m=l.count()
       if m:
         try: l.nth(random.randrange(m)).click(timeout=600,force=True)
         except Exception as e: pass

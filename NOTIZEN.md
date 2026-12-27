@@ -19,6 +19,12 @@
 - Nur einer gewinnt den Döner und wählt ein Vorrecht (ERLASS in karten.js).
 - `casino.js`: Münzwurf, Gewinn, Verlust, Item-Szenen, Glücksrad, Erklärfilm (8 Bilder, je 6 Sekunden). Texte brauchen Zeit zum Lesen: Einblendungen etwa 5 Sekunden, Tippen beendet sie früher.
 
+## Fernseher und Automat (27.12.2026, später)
+- Automat: 35 % Gewinn (5 Schlucke verteilen, frei aufteilbar), 35 % Paar ohne Folgen, 30 % Niete. Wert GEWINN in regeln.js.
+- Jede Karte zeigt die Schluckzahl groß (`strafe` in app.js), das Ergebnis zeigt pro Person „trinkt X Schlucke“.
+- Item-Szene in zwei Akten, etwa 9 Sekunden. Der Bildschirm wartet mit dem nächsten Zug, bis sie fertig ist (`Casino.frei`).
+- Regeltafel, Ticker, Auftritt „Jetzt dran“, Krone für die Führung, Katze und Wolken nur auf dem großen Bildschirm.
+
 ## Handy-Ansicht
 - Seit 27.12.2026: Das echte Brett ist am Handy immer zu sehen (statt Fortschrittslinie), eigene Figur mit „Du“ markiert. Karten liegen darüber.
 
