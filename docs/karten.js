@@ -12,9 +12,9 @@
       'Halt eine feierliche Rede auf den Gegenstand, der dir am nächsten liegt.',
       'Mach jemanden aus der Runde nach, bis erraten wird, wer es ist.',
       'Zeig das fünfte Foto in deiner Galerie und erzähl die Geschichte dazu.',
-      'Steh 30 Sekunden auf einem Bein. Die anderen dürfen dich zum Lachen bringen.',
+      'Steh auf einem Bein und erzähl dabei deinen schlechtesten Witz.',
       'Mach der Person rechts von dir drei ehrliche Komplimente.',
-      'Tanz 20 Sekunden ohne Musik.'
+      'Tanz ohne Musik, bis alle klatschen.'
     ],
     eher: [
       '… ist heute als Erstes betrunken?',
