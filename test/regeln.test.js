@@ -11,7 +11,7 @@ const T = i => 'T'.repeat(16) + i, wahl = a => a[Math.floor(Math.random() * a.le
       let x = await S.anfrage(db, { op: 'neu', geraet, minuten: min }, now); const c = x.sicht.code, ids = [];
       for (let i = 0; i < n; i++) { x = await S.anfrage(db, { op: 'dazu', code: c, token: T(i), name: 'P' + i, figur: i % 3, fern: i % 5 === 4 }, now); ids.push(x.id); }
       A.equal(new Set(x.sicht.leute.map(p => p.figur)).size, n);
-      const tun = async (id, b) => { x = await S.anfrage(db, { op: 'tun', code: c, token: T(ids.indexOf(id)), fuer: geraet ? id : undefined, stand: x.sicht.nr, nr: Math.random().toString(36).slice(2), ...b }, now); A(!JSON.stringify(x.sicht).includes('TTTTTTTT')); A(!('stimmen' in x.sicht) && !('fallen' in x.sicht)); A(!x.sicht.zug || x.sicht.zug.zahl <= 8); };
+      const tun = async (id, b) => { x = await S.anfrage(db, { op: 'tun', code: c, token: T(ids.indexOf(id)), fuer: geraet ? id : undefined, stand: x.sicht.nr, nr: Math.random().toString(36).slice(2), ...b }, now); A(!JSON.stringify(x.sicht).includes('TTTTTTTT')); A(!('stimmen' in x.sicht) && !('fallen' in x.sicht) && !('werbung' in x.sicht)); A(!x.sicht.zug || x.sicht.zug.zahl <= 8); };
       await tun(ids[0], { a: 'regelneu', text: '<b>Wer lacht</b>, trinkt' }); A(!/[<>]/.test(x.sicht.eigene[0].t));
       await tun(ids[0], { a: 'start' });
       let s, k = 0;
@@ -37,6 +37,7 @@ const T = i => 'T'.repeat(16) + i, wahl = a => a[Math.floor(Math.random() * a.le
         else if (['kategorie', 'becher', 'eher', 'alle', 'nie'].includes(ar)) await tun(me, { a: 'verlierer', wen: [wahl(s.leute).id] });
         else await tun(me, { a: 'weiter' });
         if (x.sicht.ergebnis) for (const t of x.sicht.ergebnis.trinken) A(t.n >= 0 && t.n <= 5);
+        if (ar === 'werbung') stat._werbung = (stat._werbung || 0) + 1;
         if (R.EVENTS.includes(ar)) { stat['_' + ar] = (stat['_' + ar] || 0) + 1; stat.h = (stat.h || 0) + 1; }
       }
       A(s.sieger); await tun(s.sieger, { a: 'erlass', was: g % 5, wen: s.leute.find(p => p.id !== s.sieger).id, text: 'Alle singen' }); A.equal(x.sicht.erlass.nr, g % 5);

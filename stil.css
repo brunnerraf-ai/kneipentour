@@ -213,3 +213,12 @@ html,body{overflow-x:clip}
 .finster{background:#2b2350}.alle details{margin-top:4px}.alle summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px;display:flex;align-items:center}
 .ruhig .kreisel .item,.ruhig .faehrt,.ruhig.dunkel #brett{animation:none}
 .huepft .item,.faehrt .item,.kreisel{background:#fff8e6;border:4px solid #1b1a17;border-radius:24%;padding:6%}.kreisel{border-radius:50%}.personen .person{padding-left:2px;padding-right:2px}.person span{font-size:min(3.4vw,14px);white-space:nowrap}
+
+/* ---------- Werbepause ---------- */
+#werbung{position:fixed;inset:0;z-index:30;background:#0a1210;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff8e6}
+.testbild{position:absolute;inset:0;display:flex}.testbild i{flex:1;animation:balken .5s cubic-bezier(.2,1.2,.4,1) both}.testbild i:nth-child(even){animation-delay:.12s}@keyframes balken{from{transform:translateY(-100%)}}.testbild i:nth-child(even){animation-name:balkenhoch}@keyframes balkenhoch{from{transform:translateY(100%)}}
+.ansage{position:relative;background:#1b1a17;width:120vw;margin:0 -10vw;padding:min(6vh,9vw) 12vw;text-align:center;transform:rotate(-3deg);border-block:min(1.2vh,8px) solid #fff8e6;animation:ansage .6s cubic-bezier(.2,1.4,.4,1) .45s both}@keyframes ansage{from{opacity:0;transform:rotate(-3deg) scale(1.8)}}
+.ansage b{display:block;font:400 min(11vw,24vh)/1 Schild;color:#ffd24a;white-space:nowrap}.dank b{white-space:normal;font-size:min(10vw,17vh);text-wrap:balance}.ansage span{display:block;font-weight:700;font-size:min(5.6vw,6.5vh);line-height:1.2;margin-top:min(2.4vh,16px)}
+.glotze{position:relative;width:min(100vw,calc((100dvh - 24px)*16/9));aspect-ratio:16/9;animation:an .35s ease-out both}.glotze video{width:100%;height:100%;display:block;background:#000}@keyframes an{0%{transform:scale(1,.01)}100%{transform:none}}
+.wweiter{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));min-height:48px;padding:0 20px;border-radius:99px;border:2px solid #fff8e6;background:#1b1a17;color:#fff8e6;font:700 17px Text}.wweiter[hidden]{display:none}
+.ruhig .testbild i,.ruhig .ansage,.ruhig .glotze{animation:none}

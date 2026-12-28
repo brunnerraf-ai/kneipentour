@@ -80,7 +80,7 @@
   function start(r) {
     if (r.phase !== 'lobby') nein('Läuft schon');
     if (r.leute.length < MIN) nein('Ihr braucht mindestens ' + MIN + ' Leute');
-    r.brett = brett(r.leute.length, r.minuten); r.augen = augen(r.leute.length, r.minuten); r.dran = wuerfel(r.leute.length); r.phase = 'wurf'; r.leute.forEach(p => { p.items = [ITEMS[wuerfel(ITEMS.length)]]; }); Object.assign(r, { happy: 0, strom: 0, paar: null, eventAb: r.leute.length + 1, letztesEvent: null, fallen: {}, entdeckt: {} });
+    r.brett = brett(r.leute.length, r.minuten); r.augen = augen(r.leute.length, r.minuten); r.dran = wuerfel(r.leute.length); r.phase = 'wurf'; r.leute.forEach(p => { p.items = [ITEMS[wuerfel(ITEMS.length)]]; }); Object.assign(r, { werbung: Math.round(r.brett.length * (40 + wuerfel(21)) / 100), happy: 0, strom: 0, paar: null, eventAb: r.leute.length + 1, letztesEvent: null, fallen: {}, entdeckt: {} });
     // Fallen liegen versteckt auf gewöhnlichen Kartenfeldern, etwa eine auf 9 Felder
     const platz = r.brett.map((f, i) => (f === 'karte' && i > 2 ? i : 0)).filter(Boolean); for (let k = Math.round(r.brett.length / 9); k > 0 && platz.length; k--) r.fallen[platz.splice(wuerfel(platz.length), 1)[0]] = wuerfel(FALLEN);
   }
@@ -154,6 +154,7 @@
   function weiter(r, nochmal) {
     r.karte = r.ergebnis = null; r.stimmen = {}; r.zug = r.zug && r.zug.partner ? r.zug : null; r.phase = 'wurf';
     if (!nochmal) { r.dran = (r.dran + 1) % r.leute.length; if (r.happy) r.happy--; if (r.strom) r.strom--; if (r.paar && --r.paar.rest <= 0) r.paar = null; r.geschenkt = r.benutzt = false; }
+    if (r.werbung && Math.max(...r.leute.map(p => p.feld)) >= r.werbung) { r.werbung = 0; r.karte = { art: 'werbung', i: 0 }; r.phase = 'karte'; r.pause = true; return; } // einmal pro Spiel, etwa in der Mitte
     if (r.zuege >= (r.wasserAb || 12)) { r.wasserAb = r.zuege + Math.max(10, r.leute.length * 2); r.karte = { art: 'wasser', i: 0 }; r.phase = 'karte'; r.pause = true; } else if (!nochmal && !r.happy && !r.strom && !r.paar && r.zuege >= r.eventAb && !wuerfel(Math.max(3, r.leute.length))) event(r); // kommt spontan, nicht nach Plan
   }
   function event(r) {
@@ -260,8 +261,8 @@
       trinkt(r, ids, menge(r)); if (!ids.length) r.ergebnis.text = 'Niemand gibt es zu. Glück gehabt!'; return;
     }
     if (a === 'weiter') {
-      if (r.phase !== 'ergebnis' && !(r.phase === 'karte' && ['regel', 'wasserfall', 'ereignis', 'wasser', 'falle'].concat(EVENTS).includes(r.karte.art)) && !(r.phase === 'karte' && r.karte.art === 'item' && r.karte.auf)) nein('Hier fehlt noch etwas'); darf();
-      if (r.phase === 'karte' && r.karte.art === 'wasser') { r.karte = null; r.phase = 'wurf'; r.pause = false; return; }
+      if (r.phase !== 'ergebnis' && !(r.phase === 'karte' && ['regel', 'wasserfall', 'ereignis', 'wasser', 'falle', 'werbung'].concat(EVENTS).includes(r.karte.art)) && !(r.phase === 'karte' && r.karte.art === 'item' && r.karte.auf)) nein('Hier fehlt noch etwas'); darf();
+      if (r.phase === 'karte' && ['wasser', 'werbung'].includes(r.karte.art)) { r.karte = null; r.phase = 'wurf'; r.pause = false; return; }
       if (r.phase === 'karte' && EVENTS.includes(r.karte.art)) { eventLos(r); return; }
       if (r.phase === 'karte' && r.karte.art === 'falle' && falle(r)) return;
       if (r.ergebnis && r.ergebnis.slot && r.ergebnis.slot.topf) nein('Verteil erst deinen Gewinn');
@@ -274,7 +275,7 @@
   }
   function sicht(r) {
     const { geheim, stapel, stimmen, letzte, ...o } = r;
-    delete o.fallen; // versteckt bleibt versteckt
+    delete o.fallen; delete o.werbung; // versteckt bleibt versteckt
     if (!r.geraet) o.leute = r.leute.map(({ items, ...p }) => ({ ...p, taschen: (items || []).length })); // was genau drin ist, sieht nur jeder selbst
     return Object.assign({}, o, { gestimmt: Object.keys(stimmen) }); // wer gestimmt hat ja, für wen nein
   }

@@ -69,6 +69,7 @@
     kisten: [[34, 34, -14], [96, 8, 10], [160, 36, -6]].map(([x, y, w]) => `<g transform="translate(${x} ${y}) rotate(${w} 24 26)"><path d="M0 16h50v38H0z" fill="#8a5cd6" ${D}/><path d="M18 16h14v38H18z" fill="#ffd24a" ${D} stroke-width="4"/><path d="M-4 6h58v14H-4z" fill="#a07be0" ${D}/></g>`).join('') + `<path d="M56 6v18M140 80v18M198 8v18M104 84v18" ${D}/>`,
     liebe: herz(88, 58, 1.25, '#ff9db8') + herz(150, 54, 1.45) + `<path d="M22 88L196 20" ${D} stroke-width="7"/><path d="M196 20l-6 18 24-26-28 0z" fill="#ffd24a" ${D}/>`
   });
+  B.werbung = `<path d="M92 4l24 22L146 2" fill="none" ${D}/><rect x="56" y="24" width="128" height="78" rx="14" fill="#a8703c" ${D}/><rect x="68" y="34" width="84" height="58" rx="9" fill="#17a2a2" ${D}/><path d="M100 48l26 15-26 15z" fill="#fff8e6" ${D} stroke-width="4"/><circle cx="168" cy="48" r="6" fill="#ffd24a" ${D} stroke-width="4"/><circle cx="168" cy="68" r="6" fill="#ffd24a" ${D} stroke-width="4"/>`;
   // Symbole der Walzen, 60 × 60, Mitte 0,0
   const SYM = {
     doener: `<path d="M-20-6q0-12 9-11 3-8 11-4 9-5 13 4 10-1 10 11z" fill="#7dbb4f" ${D} stroke-width="4"/><path d="M-23-6q23-7 46 0-2 28-23 28T-23-6z" fill="#ecc98d" ${D} stroke-width="4"/><path d="M-14-9q4-8 9 0 5-8 10 0 5-8 9 0" fill="#e4472f" stroke="#1b1a17" stroke-width="3"/>`,

@@ -53,3 +53,4 @@
 - Versteckte Fallen: etwa eine auf 9 Felder, jede geht einmal los. Der Server verschickt nur `entdeckt`, nie `fallen`.
 - Nach einer Strafe wartet das Spiel, bis alle „Ich trinke, Prost!“ getippt haben. Nach 40 Sekunden Stillstand geht es trotzdem weiter. Keine sichtbare Uhr.
 - Alle Handys hören Würfel, Glücksrad und Automat.
+- Werbepause: einmal pro Spiel, wenn die Spitze 40 bis 60 % der Strecke geschafft hat. Ansage, Film (15 s, `werbung.mp4`, am Handy `werbung-klein.mp4`), Dank. Der Film ist die Werbung für Rafaels eigenen Pokertisch, Musik: „Acid Trumpet“, Kevin MacLeod, CC BY 4.0 (steht im Film). Danach geht es von selbst weiter. Ton nur am großen Bildschirm, bei wem gerade dran ist und bei Online-Gästen.

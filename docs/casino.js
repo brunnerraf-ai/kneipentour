@@ -65,5 +65,29 @@
     };
     e.onclick = x => (x.target.closest('.fweiter') ? zu() : vor()); text.onclick = vor; document.body.append(e); film = { zu, fertig }; vor(); return fertig;
   }
-  root.Casino = { itemSzene, regel, frei: () => (offen ? kette : Promise.resolve()), gewinn, verlust, muenze: (...a) => reihe(() => muenze(...a)), item, rad, korken, film: filmStart, filmLaeuft: () => !!film, filmZu: () => film && film.zu(), stellen: o => { ruhig = !!o.ruhig; } };
+  // ---------- Werbepause: Ansage, Film, Dank ----------
+  let spot = null;
+  const spotLaden = () => spot || (spot = (async () => { if (root.WERBUNG) { const b = atob(root.WERBUNG), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], { type: 'video/mp4' }); } const a = await fetch(Math.max(innerWidth, innerHeight) > 1000 ? 'werbung.mp4' : 'werbung-klein.mp4'); if (!a.ok) throw new Error('Film ' + a.status); return a.blob(); })().catch(() => { spot = null; return null; }));
+  const balken = '<div class="testbild">' + ['#f3e6c8', '#f0b429', '#17a2a2', '#35a058', '#d6336c', '#e4472f', '#2f6bd6'].map(f => `<i style="background:${f}"></i>`).join('') + '</div>';
+  const werbung = laut => reihe(async () => {
+    const e = document.createElement('div'); e.id = 'werbung'; e.innerHTML = `${balken}<div class="ansage"><b>Werbepause</b></div>`; if (jetzt) jetzt.remove(); document.body.append(e);
+    try {
+      FX.ton('gong'); setTimeout(() => FX.ton('fanfare'), 500); const film = spotLaden(), dauer = warte(3600), b = await Promise.race([film, warte(9000).then(() => null)]); await dauer;
+      if (b) {
+        const u = URL.createObjectURL(b), spur = laut ? await FX.spur(b) : null; let stopp = () => {};
+        e.innerHTML = balken + '<div class="glotze"><video muted playsinline></video></div><button type="button" class="wweiter" hidden>Überspringen</button>';
+        const v = e.querySelector('video'), k = e.querySelector('.wweiter'); v.muted = true;
+        await new Promise(ok => {
+          const notaus = setTimeout(ok, 26000), fertig = () => { clearTimeout(notaus); ok(); }; let ersatz = !root.WERBUNG;
+          v.onended = fertig; v.onerror = () => { if (ersatz) return fertig(); ersatz = true; v.src = 'data:video/mp4;base64,' + root.WERBUNG; v.play().catch(() => {}); };
+          v.onplaying = () => { stopp(); stopp = FX.abspielen(spur, v.currentTime); }; v.onwaiting = () => stopp();
+          k.onclick = fertig; v.onclick = () => { if (v.paused) v.play().catch(() => {}); }; setTimeout(() => { k.hidden = false; }, 5000);
+          v.src = u; v.play().catch(() => { k.hidden = false; });
+        });
+        stopp(); v.pause(); URL.revokeObjectURL(u);
+      }
+      e.innerHTML = `${balken}<div class="ansage dank"><b>Danke fürs Zuschauen!</b><span>Bei Interesse melden Sie sich.</span></div>`; FX.ton('gut'); await warte(4500);
+    } finally { e.remove(); }
+  });
+  root.Casino = { werbung, spotLaden, itemSzene, regel, frei: () => (offen ? kette : Promise.resolve()), gewinn, verlust, muenze: (...a) => reihe(() => muenze(...a)), item, rad, korken, film: filmStart, filmLaeuft: () => !!film, filmZu: () => film && film.zu(), stellen: o => { ruhig = !!o.ruhig; } };
 })(globalThis);

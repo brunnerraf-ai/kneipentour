@@ -80,6 +80,9 @@
       })[n]?.();
     },
     summen: m => { if (ton && navigator.vibrate) try { navigator.vibrate(m); } catch (e) {} },
+    // Tonspur eines Films über den schon freigeschalteten Ton abspielen (so geht es auch auf dem iPhone ohne neues Antippen)
+    spur: async blob => { if (!A) return null; try { return await A.decodeAudioData(await blob.arrayBuffer()); } catch (e) { return null; } },
+    abspielen(buf, ab) { if (!buf || !ton || !A || A.state !== 'running' || ab >= buf.duration) return () => {}; const q = A.createBufferSource(), g = A.createGain(); g.gain.value = .8; q.buffer = buf; q.connect(g).connect(A.destination); q.start(0, ab); return () => { try { q.stop(); } catch (e) {} }; },
     stellen(o) { if (o.ruhig != null) { ruhig = o.ruhig; if (ruhig) teile = []; } if (o.ton != null) { ton = o.ton; } }
   };
   // Handys erlauben Ton erst nach dem ersten Tippen
